@@ -28,7 +28,7 @@
 	},
 	"dependencies": {
 		"@hcaptcha/react-hcaptcha": "2.2.0",
-		"bowser": "2.15.0",
+		"bowser": "2.15.1",
 		"classnames": "2.5.1",
 		"client-zip": "2.5.1",
 		"color-parse": "2.2.0",
@@ -79,7 +79,7 @@
 		"html-webpack-plugin": "5.6.8",
 		"mini-css-extract-plugin": "2.10.2",
 		"postcss": "8.5.33",
-		"postcss-loader": "8.2.1",
+		"postcss-loader": "8.2.2",
 		"react-refresh": "0.19.0",
 		"react-refresh-typescript": "2.0.12",
 		"rimraf": "6.1.4",

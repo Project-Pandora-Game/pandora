@@ -352,6 +352,11 @@ function GuardedJoinButton({ info, hide, invite }: {
 					SpaceJoinProgress.show('error', `You are missing permission to invite ${ character?.data.name ?? '[UNKNOWN]' } (${resp.problematicCharacter}).`);
 					break;
 				}
+				case 'offline': {
+					const character = spaceCharacters.find((c) => c.id === resp.problematicCharacter);
+					SpaceJoinProgress.show('error', `Offline characters cannot switch spaces: ${ character?.data.name ?? '[UNKNOWN]' } (${resp.problematicCharacter}) is offline.`);
+					break;
+				}
 				default:
 					AssertNever(resp);
 			}

@@ -472,6 +472,7 @@ export const ClientDirectorySchema = {
 				result: z.literal([
 					'noAccess', // No access to the target space
 					'notAllowed', // Not allowed to invite some of the characters
+					'offline', // Some character is offline and cannot switch spaces
 				]),
 				problematicCharacter: CharacterIdSchema,
 			}),
@@ -506,6 +507,7 @@ export const ClientDirectorySchema = {
 				'spaceFull', // Target space is full
 				'notReady', // Some character is not ready
 				'noAccess', // Some character does not have access to target space
+				'offline', // Some character is offline and cannot switch spaces
 			]),
 		}),
 	},

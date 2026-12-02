@@ -4,13 +4,14 @@ import { Character } from '../account/character.ts';
 import type { Space } from './space.ts';
 
 export type SpaceSwitchCoordinatorSwitchStage = 'syncLock' | 'enterPrecheck' | 'beforeLeave' | 'left' | 'beforeEnter';
-export type SpaceSwitchCoordinatorError = 'failed' | 'spaceFull' | 'noAccess' | 'notReady';
+export type SpaceSwitchCoordinatorError = 'failed' | 'spaceFull' | 'noAccess' | 'notReady' | 'offline';
 
 const SWITCH_ERROR_PRIORITY: Record<SpaceSwitchCoordinatorError, number> = {
 	failed: 0,
 	spaceFull: 1,
 	noAccess: 2,
 	notReady: 3,
+	offline: 4,
 };
 
 type SyncStageData = {
@@ -58,6 +59,10 @@ export class SpaceSwitchCoordinator {
 	public async run(): Promise<'ok' | SpaceSwitchCoordinatorError> {
 		Assert(this._syncStage === null);
 		try {
+			// Offline characters cannot switch spaces at all - bail out before doing any work
+			if (this.characters.some((c) => !c.isOnline()))
+				return 'offline';
+
 			// Check if we can assume invitation and if we can ignore character limit
 			const initiatorAllowEnter = this.newSpace.checkAllowEnter(this.initiator);
 			if (initiatorAllowEnter !== 'ok') {
@@ -103,6 +108,9 @@ export class SpaceSwitchCoordinator {
 							this._addError('failed');
 						} else if (result === 'inRoomDevice' || result === 'restricted') {
 							this._addError('notReady');
+						} else if (!c.isOnline()) {
+							// Character went offline during the switch - this is the most useful error to return
+							this._addError('offline');
 						} else {
 							this._addError(result);
 						}

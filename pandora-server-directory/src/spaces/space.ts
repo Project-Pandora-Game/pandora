@@ -1644,6 +1644,11 @@ export class Space {
 			return { result: 'notFound' };
 		}
 
+		// Offline characters cannot switch spaces - report which one is the problem
+		const offlineCharacter = invitedCharacters.find((c) => !c.isOnline());
+		if (offlineCharacter != null)
+			return { result: 'offline', problematicCharacter: offlineCharacter.baseInfo.id };
+
 		// Check that we can switch to the target space
 		if (targetSpace.checkAllowEnter(initiator, { ignoreCharacterLimit: true }) !== 'ok')
 			return { result: 'noAccess', problematicCharacter: initiator.baseInfo.id };
@@ -1780,7 +1785,7 @@ export class Space {
 	 * Actually do a prepared space switch
 	 */
 	@AsyncSynchronized('object')
-	public async spaceSwitchGo(character: Character): Promise<SpaceSwitchCoordinator | 'notFound' | 'failed' | 'notReady'> {
+	public async spaceSwitchGo(character: Character): Promise<SpaceSwitchCoordinator | 'notFound' | 'failed' | 'notReady' | 'offline'> {
 		if (!this.characters.has(character))
 			return 'failed';
 
@@ -1788,15 +1793,21 @@ export class Space {
 		if (status == null || !Object.hasOwn(status.characters, character.baseInfo.id))
 			return 'notFound';
 
-		// Check that everyone is ready
-		if (Object.values(status.characters).some((c) => SpaceSwitchResolveCharacterStatusToClientStatus(c) !== 'ready'))
-			return 'notReady';
-
 		const characters = Array.from(this.characters).filter((c) => Object.hasOwn(status.characters, c.baseInfo.id));
 		const initiator = characters.find((c) => c.baseInfo.id === status.initiator);
 
 		if (initiator == null)
 			return 'failed';
+
+		// Offline characters, or status entries that no longer have a character in the space, cannot switch spaces
+		const hasStaleEntry = KnownObject.keys(status.characters).some((id) => !characters.some((c) => c.baseInfo.id === id));
+		const hasOfflineCharacter = characters.some((c) => !c.isOnline());
+		if (hasStaleEntry || hasOfflineCharacter)
+			return 'offline';
+
+		// Check that everyone is ready
+		if (Object.values(status.characters).some((c) => SpaceSwitchResolveCharacterStatusToClientStatus(c) !== 'ready'))
+			return 'notReady';
 
 		const targetSpace = await SpaceManager.loadSpace(status.targetSpace);
 

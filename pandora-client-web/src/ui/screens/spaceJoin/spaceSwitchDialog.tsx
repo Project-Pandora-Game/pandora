@@ -119,6 +119,9 @@ function SpaceSwitchDialog({ status, initiator }: SpaceSwitchDialogProps): React
 				case 'notReady':
 					toast('All invited characters must be ready before switching spaces', TOAST_OPTIONS_ERROR);
 					break;
+				case 'offline':
+					toast('Offline characters cannot switch spaces', TOAST_OPTIONS_ERROR);
+					break;
 				default:
 					AssertNever(resp.result);
 			}
@@ -181,6 +184,7 @@ function SpaceSwitchDialog({ status, initiator }: SpaceSwitchDialogProps): React
 								.map(([id, characterStatus]) => {
 									const resolvedStatus = SpaceSwitchResolveCharacterStatusToClientStatus(characterStatus);
 									const character = charactersData.find((c) => c.id === id);
+									const isOffline = character?.onlineStatus === 'offline';
 
 									return (
 										<tr key={ id }>
@@ -192,7 +196,8 @@ function SpaceSwitchDialog({ status, initiator }: SpaceSwitchDialogProps): React
 												) }
 											</td>
 											<td className='align-start'>
-												{ resolvedStatus === 'loading' ? <i>Loading...</i> :
+												{ isOffline ? '🔴 Offline' :
+													resolvedStatus === 'loading' ? <i>Loading...</i> :
 													resolvedStatus === 'leaveRestricted' ? '❌ Cannot leave because of a worn item or character modifier' :
 													resolvedStatus === 'inRoomDevice' ? '❌ Cannot leave while in a room device' :
 													resolvedStatus === 'rejected' ? '❌ Missing permission to invite or the character is in safemode' :
@@ -237,7 +242,11 @@ function SpaceSwitchDialog({ status, initiator }: SpaceSwitchDialogProps): React
 								doTheSwitch();
 							} }
 							title='All invited characters must be ready'
-							disabled={ processing || Object.values(status.characters).some((s) => SpaceSwitchResolveCharacterStatusToClientStatus(s) !== 'ready') }
+							disabled={
+								processing ||
+								Object.values(status.characters).some((s) => SpaceSwitchResolveCharacterStatusToClientStatus(s) !== 'ready') ||
+								Object.keys(status.characters).some((id) => charactersData.find((c) => c.id === id)?.onlineStatus === 'offline')
+							}
 						>
 							Go!
 						</Button>

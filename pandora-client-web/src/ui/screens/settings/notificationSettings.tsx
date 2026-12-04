@@ -97,7 +97,7 @@ function NotificationIndividualSettings(): ReactElement {
 							{ i !== 0 ? <hr className='groupSeparator' /> : null }
 							<h2 className='groupName'>{ groupDefinition.name }</h2>
 							{
-								KnownObject.entries(CLIENT_NOTIFICATION_TYPES).filter(([,definition]) => definition.group === group).map(([type]) => (
+								KnownObject.entries(CLIENT_NOTIFICATION_TYPES).filter(([, definition]) => definition.group === group).map(([type]) => (
 									<NotificationTypeSetting
 										key={ type }
 										globalDriver={ driver }

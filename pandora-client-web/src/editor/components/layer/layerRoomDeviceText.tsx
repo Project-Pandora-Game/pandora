@@ -51,7 +51,7 @@ export function LayerRoomDeviceTextUI({ layer }: {
 					{
 						// eslint-disable-next-line @typescript-eslint/no-explicit-any
 						Object.entries<Immutable<AssetModuleDefinition<AssetProperties, any>>>(((asset != null && 'modules' in asset.definition) ? (asset.definition.modules) : undefined) ?? {})
-							.filter(([,v]) => v.type === 'text')
+							.filter(([, v]) => v.type === 'text')
 							.map(([k, v]) => (
 								<option value={ k } key={ k }>{ v.name }</option>
 							))

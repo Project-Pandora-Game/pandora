@@ -291,7 +291,7 @@ function RoomItemDialogContentModules({ target, item, path }: RoomItemDialogCont
 		<>
 			{
 				Array.from(item.getModules().entries())
-					.filter(([,m]) => m instanceof ItemModuleTyped) // Only show typed modules for now
+					.filter(([, m]) => m instanceof ItemModuleTyped) // Only show typed modules for now
 					.map(([moduleName, m]) => (
 						<FieldsetToggle legend={ `Module: ${m.config.name}` } key={ moduleName }>
 							<WardrobeModuleConfig target={ target } item={ path } moduleName={ moduleName } m={ m } />

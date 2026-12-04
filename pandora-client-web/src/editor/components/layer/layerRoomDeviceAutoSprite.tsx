@@ -619,7 +619,7 @@ function LayerRoomDeviceAutoSpriteVariableAddDialog({ close, layer, asset, addVa
 							<Column className='editor-highlightedArea' padding='small'>
 								{
 									KnownObject.entries(buildContext.builtAssetData.modules ?? {})
-										.filter(([,definition]) => definition.type === 'typed')
+										.filter(([, definition]) => definition.type === 'typed')
 										.map(([module, definition]) => (
 											<Button
 												key={ module }

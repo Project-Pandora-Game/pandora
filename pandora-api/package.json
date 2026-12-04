@@ -36,13 +36,13 @@
 	},
 	"dependencies": {
 		"async-lock": "1.5.0",
-		"immer": "11.2.10",
+		"immer": "11.2.13",
 		"socket.io-client": "4.8.4"
 	},
 	"devDependencies": {
 		"@jest/globals": "30.5.2",
 		"@types/async-lock": "1.4.2",
-		"@types/node": "24.19.2",
+		"@types/node": "24.19.4",
 		"pandora-common": "workspace:*",
 		"rimraf": "6.1.4",
 		"tslib": "2.9.1",

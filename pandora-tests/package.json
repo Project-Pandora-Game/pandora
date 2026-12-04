@@ -21,7 +21,7 @@
 		"@playwright/test": "1.64.1",
 		"@types/express": "5.0.6",
 		"@types/mailparser": "3.9.0",
-		"@types/node": "24.19.2",
+		"@types/node": "24.19.4",
 		"express": "5.3.0",
 		"mailparser": "3.15.0",
 		"nyc": "18.0.0",

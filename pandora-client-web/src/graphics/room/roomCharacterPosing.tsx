@@ -2,7 +2,7 @@ import { produce, type Immutable } from 'immer';
 import { throttle } from 'lodash-es';
 import { ArmFingersSchema, ArmPoseSchema, ArmRotationSchema, Assert, CharacterSize, EMPTY_ARRAY, MergePartialAppearancePoses, Vector2, Vector2GetAngle, type AssetFrameworkCharacterState, type BoneDefinition, type InversePosingHandle, type PartialAppearancePose, type RoomProjectionResolver } from 'pandora-common';
 import * as PIXI from 'pixi.js';
-import { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactElement, useCallback, useMemo, useRef, useState } from 'react';
 import { useAssetManager } from '../../assets/assetManager.tsx';
 import { GraphicsManagerInstance } from '../../assets/graphicsManager.ts';
 import { useEvent } from '../../common/useEvent.ts';
@@ -22,7 +22,6 @@ import type { PointLike } from '../common/point.ts';
 import { TransitionedContainer } from '../common/transitions/transitionedContainer.ts';
 import { useGraphicsSmoothMovementEnabled } from '../graphicsSettings.tsx';
 import { MovementHelperGraphics, PosingStateHelperGraphics } from '../movementHelper.tsx';
-import { usePixiAppOptional } from '../reconciler/appContext.ts';
 import { useTickerRef } from '../reconciler/tick.ts';
 import { FindInverseKinematicOptimum } from '../utility/inverseKinematics.ts';
 import { CHARACTER_WAIT_DRAG_THRESHOLD, type RoomCharacterInteractiveProps } from './roomCharacter.tsx';
@@ -435,37 +434,30 @@ export function RoomCharacterMovePoseTool({
  * While `active`, converts mouse wheel movement into discrete steps (+1 / -1)
  * and swallows the wheel event so the room doesn't zoom/scroll at the same time.
  */
-function useWheelStepper(active: boolean, onStep: (direction: 1 | -1) => void): void {
+function useWheelStepper(active: boolean, onStep: (direction: 1 | -1) => void): ((event: PIXI.FederatedWheelEvent) => void) {
 	const onStepEvent = useEvent(onStep);
-	const app = usePixiAppOptional();
-	const eventDomElement = app?.renderer.events.domElement;
+	const accumulated = useRef(0);
+	if (!active) {
+		accumulated.current = 0;
+	}
 
-	useEffect(() => {
-		if (!active || !eventDomElement)
+	return useCallback((event: PIXI.FederatedWheelEvent) => {
+		if (!active)
 			return;
 
-		let accumulated = 0;
+		event.preventDefault();
+		event.stopPropagation();
 
-		const handler = (event: WheelEvent) => {
-			event.preventDefault();
-			event.stopPropagation();
+		const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 :
+			event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? 800 :
+			1;
+		accumulated.current += event.deltaY * unit;
 
-			const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 :
-				event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? 800 :
-				1;
-			accumulated += event.deltaY * unit;
-
-			if (Math.abs(accumulated) >= WHEEL_STEP_THRESHOLD) {
-				onStepEvent(accumulated > 0 ? 1 : -1);
-				accumulated = 0;
-			}
-		};
-
-		eventDomElement.addEventListener('wheel', handler, { capture: true, passive: false });
-		return () => {
-			eventDomElement.removeEventListener('wheel', handler, { capture: true });
-		};
-	}, [active, eventDomElement, onStepEvent]);
+		if (Math.abs(accumulated.current) >= WHEEL_STEP_THRESHOLD) {
+			onStepEvent(accumulated.current > 0 ? 1 : -1);
+			accumulated.current = 0;
+		}
+	}, [active, onStepEvent]);
 }
 
 /**
@@ -535,7 +527,7 @@ function PosingToolIKHandle({
 	);
 
 	// Works while hovering the handle, and also while holding/dragging it (but never while posing is blocked)
-	useWheelStepper(!disabled && styleHasOpen && (hover || held), (direction) => {
+	const onWheel = useWheelStepper(!disabled && styleHasOpen, (direction) => {
 		wheelUsedDuringPress.current = true;
 		stepRotation(direction);
 	});
@@ -709,6 +701,7 @@ function PosingToolIKHandle({
 				onpointerleave={ useCallback(() => {
 					setHover(false);
 				}, []) }
+				onwheel={ onWheel }
 			/>
 			{ (open && styleHasOpen) ? (
 				<Container
@@ -947,7 +940,7 @@ function SwitchHandPositionButton({
 	const [held, setHeld] = useState(false);
 	const [hover, setHover] = useState(false);
 
-	useWheelStepper(!disabled && (held || hover), (direction) => {
+	const onWheel = useWheelStepper(!disabled, (direction) => {
 		wheelUsedDuringPress.current = true;
 		onWheelStep(direction);
 	});
@@ -1022,6 +1015,7 @@ function SwitchHandPositionButton({
 			onpointerleave={ useCallback(() => {
 				setHover(false);
 			}, []) }
+			onwheel={ onWheel }
 		/>
 	);
 }

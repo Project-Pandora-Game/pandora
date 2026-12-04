@@ -123,9 +123,8 @@ setup('Prepare test assets', async () => {
 	}
 
 	// Extract the archive
-	tar.extract({
+	await tar.extract({
 		file: TEMP_ARCHIVE_PATH,
-		sync: true,
 		strict: true,
 		cwd: TEST_ASSETS_DIR,
 		preserveOwner: false,

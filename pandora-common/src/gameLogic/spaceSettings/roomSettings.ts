@@ -26,6 +26,10 @@ export const GameLogicRoomSettingsSchema = z.object({
 	 * What role is required to spawn or delete items
 	 */
 	itemSpawnMinimumRole: SpaceRoleOrNoneSchema,
+	/**
+	 * How strongly the room is darkened for characters inside it (0–10, like the blind effect; 0 = off)
+	 */
+	roomDarkening: z.number().min(0).max(10),
 });
 
 export type GameLogicRoomSettings = z.infer<typeof GameLogicRoomSettingsSchema>;
@@ -35,6 +39,7 @@ export const GAME_LOGIC_ROOM_SETTINGS_DEFAULT = Object.freeze<GameLogicRoomSetti
 	lockActionMessages: true,
 	roomDeviceDeploymentMinimumRole: 'admin',
 	itemSpawnMinimumRole: 'everyone',
+	roomDarkening: 0,
 });
 
 //#endregion

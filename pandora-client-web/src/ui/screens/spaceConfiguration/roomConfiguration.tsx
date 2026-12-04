@@ -286,7 +286,7 @@ function RoomConfigurationRoomLink({ direction, roomState }: {
 	roomState: AssetFrameworkRoomState;
 }): ReactNode {
 	const config = roomState.roomLinkNodes[direction];
-	const [cardinalDirection, data] = ParseNotNullable(KnownObject.entries(roomState.roomLinkData).find(([,d]) => d.internalDirection === direction));
+	const [cardinalDirection, data] = ParseNotNullable(KnownObject.entries(roomState.roomLinkData).find(([, d]) => d.internalDirection === direction));
 	const [changedConfig, setChangedConfig] = useState<Immutable<RoomLinkNodeConfig> | null>(null);
 
 	return (

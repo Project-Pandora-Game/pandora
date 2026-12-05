@@ -575,8 +575,8 @@ importers:
         specifier: 7.9.1
         version: 7.9.1
       mongodb-memory-server-core:
-        specifier: 11.3.0
-        version: 11.3.0(bare-buffer@3.7.3)(supports-color@8.1.1)
+        specifier: 11.4.0
+        version: 11.4.0(bare-buffer@3.7.3)(supports-color@8.1.1)
       nanoid:
         specifier: 6.0.2
         version: 6.0.2
@@ -4443,8 +4443,8 @@ packages:
     resolution: {integrity: sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==}
     engines: {node: '>=20.19.0'}
 
-  mongodb-memory-server-core@11.3.0:
-    resolution: {integrity: sha512-QBu/RsRpBfcNd5CrBDfCzqcaFPaYpivUzGYUy9YgVc3up78ff0gIHQVD9PLmBLOOxFX6BM9hU6YT0HocZH+s1g==}
+  mongodb-memory-server-core@11.4.0:
+    resolution: {integrity: sha512-I4pmBybIQeTzeIfVO/CGyrgqVMZM/rBeYSvVgJTcYD9W+AUj4G8vNHvTPyX89/qI1ip1GiQoaqZxySylRbBHxQ==}
     engines: {node: '>=20.19.0'}
 
   mongodb@7.5.0:
@@ -10587,7 +10587,7 @@ snapshots:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 15.1.0
 
-  mongodb-memory-server-core@11.3.0(bare-buffer@3.7.3)(supports-color@8.1.1):
+  mongodb-memory-server-core@11.4.0(bare-buffer@3.7.3)(supports-color@8.1.1):
     dependencies:
       async-mutex: 0.5.0
       camelcase: 6.3.0

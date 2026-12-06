@@ -71,6 +71,8 @@ export type IShardSpaceDefinition = z.infer<typeof ShardSpaceDefinitionSchema>;
 export const SpaceCharacterRemovalSchema = z.object({
 	character: CharacterIdSchema,
 	reason: SpaceLeaveReasonSchema,
+	/** Ordered per space by Directory, so a retried update cannot repeat the cleanup. */
+	directoryTime: z.number().int().nonnegative().optional(),
 });
 export type SpaceCharacterRemoval = z.infer<typeof SpaceCharacterRemovalSchema>;
 

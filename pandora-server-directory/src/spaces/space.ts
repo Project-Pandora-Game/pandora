@@ -1195,6 +1195,7 @@ export class Space {
 			this.pendingCharacterRemovals.push({
 				character: character.baseInfo.id,
 				reason,
+				directoryTime: this.nextMessageTime(),
 			});
 		}
 

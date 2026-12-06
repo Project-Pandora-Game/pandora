@@ -1,5 +1,4 @@
 import { freeze, type Immutable } from 'immer';
-import { diffString } from 'json-diff';
 import { chain, cloneDeep, isEqual, omit } from 'lodash-es';
 import {
 	AccountId,
@@ -53,6 +52,7 @@ import {
 import { ShardClientSchema, type IClientShardNormalResult, type IShardClient } from 'pandora-common/networking/api/shard_client';
 import { assetManager } from '../assets/assetManager.ts';
 import type { Character } from '../character/character.ts';
+import { LogJsonDiff } from '../jsonDiff.ts';
 import type { SpaceBot } from './spaceBot.ts';
 
 const MESSAGE_EDIT_TIMEOUT = 1000 * 60 * 20; // 20 minutes
@@ -119,9 +119,12 @@ export abstract class Space extends ServerRoom<IShardClient> {
 			const spaceStateBefore: unknown = JSON.parse(JSON.stringify(spaceState));
 			const spaceStateAfter: unknown = JSON.parse(JSON.stringify(initialState.space.exportToBundle()));
 			if (!isEqual(spaceStateBefore, spaceStateAfter)) {
-				this.logger.verbose('Room inventory changed during load, queuing update of migrated data\n', diffString(spaceStateBefore, spaceStateAfter, { color: false }));
 				queueMicrotask(() => {
 					this._onDataModified('spaceState');
+				});
+				LogJsonDiff(this.logger, 'verbose', 'Room inventory changed during load, queuing update of migrated data\n', {
+					before: spaceStateBefore,
+					after: spaceStateAfter,
 				});
 			}
 		}
@@ -427,7 +430,10 @@ export abstract class Space extends ServerRoom<IShardClient> {
 				const appearanceAfter: unknown = JSON.parse(JSON.stringify(newAppearanceBundle));
 				if (!isEqual(appearanceBefore, appearanceAfter)) {
 					if (!character.isInCreation) { // It is normal for appearance to change sporadically for character in creation - it is just being initialized
-						logger.verbose('Character appearance changed during load, queuing update of migrated data\n', diffString(appearanceBefore, appearanceAfter, { color: false }));
+						LogJsonDiff(logger, 'verbose', 'Character appearance changed during load, queuing update of migrated data\n', {
+							before: appearanceBefore,
+							after: appearanceAfter,
+						});
 					}
 					queueMicrotask(() => {
 						character.onAppearanceChanged();

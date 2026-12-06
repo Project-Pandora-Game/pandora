@@ -24,6 +24,7 @@ import { connect, Socket } from 'socket.io-client';
 import { CharacterManager } from '../character/characterManager.ts';
 import { APP_VERSION, ENV } from '../config.ts';
 import { Stop } from '../lifecycle.ts';
+import type { PublicSpace } from '../spaces/publicSpace.ts';
 import { SpaceManager } from '../spaces/spaceManager.ts';
 const { DIRECTORY_ADDRESS, SERVER_PUBLIC_ADDRESS, SHARD_DEVELOPMENT_MODE, SHARD_SHARED_SECRET } = ENV;
 
@@ -77,6 +78,7 @@ export class SocketIODirectoryConnector extends ConnectionBase<IShardDirectory, 
 	/** Current state of the connection */
 	private _state: DirectoryConnectionState = DirectoryConnectionState.NONE;
 	private readonly _messageHandler: MessageHandler<IDirectoryShard>;
+	private readonly lastDirectoryRemovalTime = new WeakMap<PublicSpace, number>();
 	/** Current state of the connection */
 	public get state(): DirectoryConnectionState {
 		return this._state;
@@ -262,7 +264,13 @@ export class SocketIODirectoryConnector extends ConnectionBase<IShardDirectory, 
 					continue;
 				}
 				for (const removal of removals) {
+					if (removal.directoryTime != null && removal.directoryTime <= (this.lastDirectoryRemovalTime.get(space) ?? -1))
+						continue;
+
 					space.clearRoomDeviceSlotsOccupiedByCharacter(removal.character);
+					if (removal.directoryTime != null) {
+						this.lastDirectoryRemovalTime.set(space, removal.directoryTime);
+					}
 				}
 			}
 		}

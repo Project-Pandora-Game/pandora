@@ -23,6 +23,7 @@ import {
 } from 'pandora-common';
 import type { IClientShardNormalResult } from 'pandora-common/networking/api/shard_client';
 import { useCallback, useSyncExternalStore } from 'react';
+import { EDITOR_RADIAL_VISION_PREVIEW_DEFAULTS } from '../graphics/common/visionEffectConfig.ts';
 import { Observable, useObservable } from '../observable.ts';
 import { AssetManagerEditor, EditorAssetManager, useAssetManagerEditor } from './assets/assetManager.ts';
 import { EditorAssetGraphicsManager } from './assets/editorAssetGraphicsManager.ts';
@@ -39,6 +40,30 @@ const logger = GetLogger('Editor');
 export const EDITOR_ALPHAS = [1, 0.6, 0];
 export const EDITOR_ALPHA_ICONS = ['■', '⬕', '⬚'];
 
+export type EditorVisionEffectSettings = {
+	keepAvatarVisible: boolean;
+	blindness: number;
+	blur: number;
+	grayWorld: number;
+	radiusEnabled: boolean;
+	circleRadius: number;
+	fadePercent: number;
+	radiusColor: HexColorString;
+	radiusAlpha: number;
+};
+
+export const EDITOR_VISION_EFFECT_DEFAULTS: Readonly<EditorVisionEffectSettings> = {
+	keepAvatarVisible: false,
+	blindness: 0,
+	blur: 0,
+	grayWorld: 0,
+	radiusEnabled: false,
+	circleRadius: EDITOR_RADIAL_VISION_PREVIEW_DEFAULTS.circleRadius,
+	fadePercent: EDITOR_RADIAL_VISION_PREVIEW_DEFAULTS.fadePercent,
+	radiusColor: EDITOR_RADIAL_VISION_PREVIEW_DEFAULTS.color,
+	radiusAlpha: EDITOR_RADIAL_VISION_PREVIEW_DEFAULTS.colorAlpha,
+};
+
 export class Editor extends TypedEventEmitter<{
 	layerOverrideChange: EditorAssetGraphicsWornLayer | EditorAssetGraphicsRoomDeviceLayer;
 	globalStateChange: true;
@@ -49,6 +74,7 @@ export class Editor extends TypedEventEmitter<{
 	public readonly character: EditorCharacter;
 
 	public readonly showBones = new Observable<boolean>(false);
+	public readonly visionEffectSettings = new Observable<EditorVisionEffectSettings>({ ...EDITOR_VISION_EFFECT_DEFAULTS });
 
 	public readonly targetAsset = new Observable<EditorAssetGraphics | null>(null);
 	public readonly targetLayer = new Observable<EditorAssetGraphicsWornLayer | EditorAssetGraphicsRoomDeviceLayer | null>(null);
@@ -180,6 +206,13 @@ export class Editor extends TypedEventEmitter<{
 	public setBackgroundColor(color: HexColorString): void {
 		this.backgroundColor.value = color;
 		document.documentElement.style.setProperty('--editor-background-color', color);
+	}
+
+	public setVisionEffectSettings(settings: Partial<EditorVisionEffectSettings>): void {
+		this.visionEffectSettings.value = {
+			...this.visionEffectSettings.value,
+			...settings,
+		};
 	}
 
 	public doImmediateAction(action: Immutable<AppearanceAction>): IClientShardNormalResult['gameLogicAction'] {

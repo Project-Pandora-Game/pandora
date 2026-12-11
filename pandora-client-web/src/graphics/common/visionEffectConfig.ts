@@ -7,6 +7,12 @@ import {
 
 export const MAX_BLINDNESS_LEVEL = 10;
 
+export type RadialBlindnessLevel = {
+	readonly diameter: number;
+	readonly fadePercent: number;
+	readonly opacity: number;
+};
+
 export type BlindRadialVisionConfig = {
 	readonly fullBlindnessAt: number;
 	readonly referenceWidth: number;
@@ -62,6 +68,13 @@ export const BLIND_RADIAL_VISION_CONFIGS: Readonly<Record<Exclude<BlindVisionPro
 		opacityAtNoBlindness: 0.05,
 	},
 };
+
+export const EDITOR_RADIAL_VISION_PREVIEW_DEFAULTS = {
+	circleRadius: 900,
+	fadePercent: 600 / 900 * 100,
+	colorAlpha: 1,
+	color: '#000000',
+} as const;
 
 function Lerp(start: number, end: number, amount: number): number {
 	return start + (end - start) * amount;

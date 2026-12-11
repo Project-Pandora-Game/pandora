@@ -11,6 +11,7 @@ import { AssetUI } from './components/asset/asset.tsx';
 import { AssetInfoUI } from './components/assetInfo/assetInfo.tsx';
 import { AssetsUI } from './components/assets/assets.tsx';
 import { BoneUI } from './components/bones/bones.tsx';
+import { EffectsUI } from './components/effects/effects.tsx';
 import { LayerUI } from './components/layer/layer.tsx';
 import { PointsUI } from './components/points/points.tsx';
 import { EditorWardrobeUI } from './components/wardrobe/wardrobe.tsx';
@@ -26,6 +27,7 @@ const TABS = [
 	['Asset', 'editor-ui', AssetUI],
 	['Layer', 'editor-ui', LayerUI],
 	['Points', 'editor-ui', PointsUI],
+	['Effects', 'editor-ui', EffectsUI],
 	['Asset Info', 'editor-ui', AssetInfoUI],
 	['Setup', 'editor-scene', EditorSetupScene],
 	['Preview', 'editor-scene', EditorResultScene],

@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { throttle } from 'lodash-es';
+import { clamp, throttle } from 'lodash-es';
 import { CharacterSize, Coordinates, GetLogger, type HexColorString } from 'pandora-common';
 import * as PIXI from 'pixi.js';
 import { ReactElement, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
@@ -11,7 +11,11 @@ import { ColorInput } from '../../components/common/colorInput/colorInput.tsx';
 import { Container } from '../../graphics/baseComponents/container.ts';
 import { Graphics } from '../../graphics/baseComponents/graphics.ts';
 import { PixiViewportRef, PixiViewportSetupCallback } from '../../graphics/baseComponents/pixiViewport.tsx';
+import { CreateGrayWorldFilter } from '../../graphics/common/blindfoldVisionFilter.ts';
+import type { BlindfoldRadialFadeOptions } from '../../graphics/common/blindfoldVisionMath.ts';
+import { BlindfoldVisionAnchorContext, BlindfoldVisionOverlay, CHARACTER_HEAD_CENTER, useBlindfoldVisionAnchorScope } from '../../graphics/common/blindfoldVisionOverlay.tsx';
 import { PixiTransitionedContainer } from '../../graphics/common/transitions/transitionedContainer.ts';
+import { MAX_BLINDNESS_LEVEL } from '../../graphics/common/visionEffectConfig.ts';
 import { GraphicsScene, GraphicsSceneProps } from '../../graphics/graphicsScene.tsx';
 import { UseTextureGetterOverride } from '../../graphics/useTexture.ts';
 import { useObservable } from '../../observable.ts';
@@ -48,12 +52,15 @@ export function EditorScene({
 	className,
 	children,
 	coordinateSourceRef,
+	previewVisionEffects = false,
 }: CommonProps & {
 	coordinateSourceRef?: PIXI.Container | null;
+	previewVisionEffects?: boolean;
 }): ReactElement {
 	const editor = useEditor();
 	const contentRef = useRef<PIXI.Container>(null);
 	const appRef = useRef<PIXI.Application>(null);
+	const visionEffectSettings = useObservable(editor.visionEffectSettings);
 
 	const sceneContext = useMemo((): EditorSceneContext => ({
 		contentRef,
@@ -68,6 +75,39 @@ export function EditorScene({
 			.rect(0, 0, CharacterSize.WIDTH, CharacterSize.HEIGHT)
 			.stroke({ width: 2, color: 0x404040, pixelLine: true });
 	}, []);
+	const filterBackgroundDraw = useCallback((g: PIXI.GraphicsContext) => {
+		g
+			.rect(0, 0, CharacterSize.WIDTH, CharacterSize.HEIGHT)
+			.fill({ color: backgroundColor, alpha: 1 });
+	}, [backgroundColor]);
+	const { blindness, blur, grayWorld } = visionEffectSettings;
+	const previewFilters = useMemo(() => (
+		previewVisionEffects ? BuildPreviewVisionFilters(blindness, blur, grayWorld) : undefined
+	), [previewVisionEffects, blindness, blur, grayWorld]);
+	const keepAvatarVisible = previewVisionEffects && visionEffectSettings.keepAvatarVisible;
+	const radialSettings = useMemo((): BlindfoldRadialFadeOptions | undefined => {
+		if (!previewVisionEffects)
+			return undefined;
+
+		const { radiusEnabled, radiusAlpha, radiusColor, circleRadius, fadePercent } = visionEffectSettings;
+		if (!radiusEnabled || radiusAlpha <= 0)
+			return undefined;
+
+		return {
+			frameWidth: CharacterSize.WIDTH,
+			frameHeight: CharacterSize.HEIGHT,
+			centerX: CHARACTER_HEAD_CENTER.x,
+			centerY: CHARACTER_HEAD_CENTER.y,
+			startRadius: circleRadius * (1 - fadePercent / 100),
+			endRadius: circleRadius,
+			color: HexColorToRgb(radiusColor),
+			colorAlpha: clamp(radiusAlpha, 0, 1),
+		};
+	}, [previewVisionEffects, visionEffectSettings]);
+	const visionAnchor = useBlindfoldVisionAnchorScope(character.id, radialSettings != null);
+	const radialOverlay = radialSettings != null ? (
+		<BlindfoldVisionOverlay settings={ radialSettings } scope={ visionAnchor } />
+	) : null;
 
 	const viewportConfig = useCallback<PixiViewportSetupCallback>((viewport, params) => {
 		viewport
@@ -172,12 +212,58 @@ export function EditorScene({
 				draw={ borderDraw }
 			/>
 			<EditorSceneContext.Provider value={ sceneContext }>
-				<Container ref={ contentRef }>
-					{ children }
+				{ keepAvatarVisible && previewFilters != null ? (
+					<Graphics draw={ filterBackgroundDraw } filters={ previewFilters } />
+				) : null }
+				{ keepAvatarVisible ? radialOverlay : null }
+				<Container ref={ contentRef } filters={ keepAvatarVisible ? undefined : previewFilters }>
+					{ !keepAvatarVisible && previewFilters != null ? <Graphics draw={ filterBackgroundDraw } /> : null }
+					<BlindfoldVisionAnchorContext.Provider value={ visionAnchor }>
+						{ children }
+					</BlindfoldVisionAnchorContext.Provider>
 				</Container>
+				{ keepAvatarVisible ? null : radialOverlay }
 			</EditorSceneContext.Provider>
 		</GraphicsScene>
 	);
+}
+
+function BuildPreviewVisionFilters(blindness: number, blur: number, grayWorld: number): PIXI.Filter[] | undefined {
+	const filters: PIXI.Filter[] = [];
+
+	if (blindness > 0) {
+		const filter = new PIXI.ColorMatrixFilter({ resolution: 'inherit' });
+		filter.brightness(1 - clamp(blindness, 0, MAX_BLINDNESS_LEVEL) / MAX_BLINDNESS_LEVEL, false);
+		filters.push(filter);
+	}
+
+	if (blur > 0) {
+		const bluriness = clamp(blur, 0, 16);
+		const log = Math.max(0, Math.ceil(Math.log2(bluriness)) || 0);
+		filters.push(new PIXI.BlurFilter({
+			resolution: 'inherit',
+			strength: bluriness,
+			quality: log + 1,
+			kernelSize: 5 + 2 * log,
+		}));
+	}
+
+	if (grayWorld > 0) {
+		const grayWorldFilter = CreateGrayWorldFilter(clamp(grayWorld, 0, 1));
+		if (grayWorldFilter != null) {
+			filters.push(grayWorldFilter);
+		}
+	}
+
+	return filters.length > 0 ? filters : undefined;
+}
+
+function HexColorToRgb(color: HexColorString): readonly [number, number, number] {
+	return [
+		Number.parseInt(color.substring(1, 3), 16) / 0xFF,
+		Number.parseInt(color.substring(3, 5), 16) / 0xFF,
+		Number.parseInt(color.substring(5, 7), 16) / 0xFF,
+	];
 }
 
 function CoordinatesDisplay({ coordinateSourceRef, pixi }: {
@@ -242,7 +328,7 @@ export function EditorResultScene(): ReactElement {
 	const [coordinateSource, setCoordinateSource] = useState<PixiTransitionedContainer | null>(null);
 
 	return (
-		<EditorScene coordinateSourceRef={ coordinateSource }>
+		<EditorScene coordinateSourceRef={ coordinateSource } previewVisionEffects>
 			<ResultCharacter ref={ setCoordinateSource } eventMode='static' />
 		</EditorScene>
 	);

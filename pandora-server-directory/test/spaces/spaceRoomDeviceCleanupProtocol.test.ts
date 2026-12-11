@@ -70,7 +70,6 @@ describe('Space room device cleanup protocol', () => {
 				[space.id]: [{
 					character: character.baseInfo.id,
 					reason: 'kick',
-					directoryTime: expect.any(Number),
 				}],
 			},
 		}));

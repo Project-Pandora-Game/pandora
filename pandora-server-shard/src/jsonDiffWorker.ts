@@ -1,5 +1,6 @@
 import { parentPort } from 'node:worker_threads';
 import { diffString } from 'json-diff';
+import { AnyToString } from 'pandora-common';
 
 export type JsonDiffInput = {
 	before: unknown;
@@ -19,7 +20,7 @@ port.on('message', ({ id, before, after }: JsonDiffRequest) => {
 	try {
 		result = { id, diff: diffString(before, after, { color: false }) };
 	} catch (error) {
-		result = { id, error: error instanceof Error ? error.message : 'JSON diff failed' };
+		result = { id, error: AnyToString(error) };
 	}
 	port.postMessage(result);
 });

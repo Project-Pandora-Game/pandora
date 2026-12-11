@@ -25,6 +25,7 @@ import {
 	IChatSegment,
 	IClientMessage,
 	IsNotNullable,
+	LogLevel,
 	Logger,
 	ServerRoom,
 	SpaceCharacterModifierEffectCalculateUpdate,
@@ -122,7 +123,7 @@ export abstract class Space extends ServerRoom<IShardClient> {
 				queueMicrotask(() => {
 					this._onDataModified('spaceState');
 				});
-				LogJsonDiff(this.logger, 'verbose', 'Room inventory changed during load, queuing update of migrated data\n', {
+				LogJsonDiff(this.logger, LogLevel.VERBOSE, 'Room inventory changed during load, queuing update of migrated data\n', {
 					before: spaceStateBefore,
 					after: spaceStateAfter,
 				});
@@ -430,7 +431,7 @@ export abstract class Space extends ServerRoom<IShardClient> {
 				const appearanceAfter: unknown = JSON.parse(JSON.stringify(newAppearanceBundle));
 				if (!isEqual(appearanceBefore, appearanceAfter)) {
 					if (!character.isInCreation) { // It is normal for appearance to change sporadically for character in creation - it is just being initialized
-						LogJsonDiff(logger, 'verbose', 'Character appearance changed during load, queuing update of migrated data\n', {
+						LogJsonDiff(logger, LogLevel.VERBOSE, 'Character appearance changed during load, queuing update of migrated data\n', {
 							before: appearanceBefore,
 							after: appearanceAfter,
 						});

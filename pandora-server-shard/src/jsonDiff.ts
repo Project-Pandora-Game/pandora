@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads';
-import { CreateManuallyResolvedPromise, type Logger, type ManuallyResolvedPromise } from 'pandora-common';
+import { CreateManuallyResolvedPromise, type LogLevel, type Logger, type ManuallyResolvedPromise } from 'pandora-common';
 import type { JsonDiffInput, JsonDiffRequest, JsonDiffResult } from './jsonDiffWorker.ts';
 
 type FormatDiff = (input: JsonDiffInput) => Promise<string>;
@@ -7,9 +7,9 @@ type FormatDiff = (input: JsonDiffInput) => Promise<string>;
 let formatDiff: FormatDiff | undefined;
 
 /** Format the diff independently of the load or save that produced it. */
-export function LogJsonDiff(logger: Logger, level: 'verbose' | 'warning', message: string, input: JsonDiffInput): void {
+export function LogJsonDiff(logger: Logger, level: LogLevel, message: string, input: JsonDiffInput): void {
 	void FormatJsonDiff(input).then(
-		(diff) => logger[level](message, diff),
+		(diff) => logger.logMessage(level, [message, diff]),
 		(error: unknown) => logger.warning(message.trimEnd(), 'Failed to format JSON diff:', error),
 	);
 }

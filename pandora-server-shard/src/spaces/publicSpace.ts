@@ -7,6 +7,7 @@ import {
 	AsyncSynchronized,
 	GetLogger,
 	KnownObject,
+	LogLevel,
 	SPACE_SHARD_UPDATEABLE_PROPERTIES,
 	SpaceData,
 	SpaceDataSchema,
@@ -274,7 +275,7 @@ export class PublicSpace extends Space {
 		}
 		const spaceWithoutDbData = omit(space, '_id');
 		if (!isEqual(result.data, spaceWithoutDbData)) {
-			LogJsonDiff(GetLogger('Space'), 'warning', `Space ${id} has invalid data, fixing...\n`, {
+			LogJsonDiff(GetLogger('Space'), LogLevel.WARNING, `Space ${id} has invalid data, fixing...\n`, {
 				before: spaceWithoutDbData,
 				after: result.data,
 			});

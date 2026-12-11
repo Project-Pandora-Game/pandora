@@ -398,7 +398,7 @@ export class Shard {
 			if (this.updatePending == null) {
 				this.updatePending = batch;
 			} else {
-				void this.updatePending.promise.then(batch.resolve, batch.reject);
+				this.updatePending.promise.then(batch.resolve, batch.reject);
 			}
 			this.scheduleUpdate(SHARD_UPDATE_RETRY_DELAY);
 			return;

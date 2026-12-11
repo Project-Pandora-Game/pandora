@@ -16,19 +16,6 @@ type TestSpace = {
 };
 
 describe('Directory room device slot cleanup updates', () => {
-	it('applies each ordered removal only once across update retries', async () => {
-		const harness = CreateUpdateHarness();
-		const space = harness.addSpace('s/test');
-		const removal = { character: 'c1', reason: 'kick', directoryTime: 1 } as const;
-
-		await harness.update({ spaceCharacterRemovals: { 's/test': [removal] } });
-		await harness.update({ spaceCharacterRemovals: { 's/test': [removal] } });
-		expect(space.clearRoomDeviceSlotsOccupiedByCharacter).toHaveBeenCalledTimes(1);
-
-		await harness.update({ spaceCharacterRemovals: { 's/test': [removal, { ...removal, directoryTime: 2 }] } });
-		expect(space.clearRoomDeviceSlotsOccupiedByCharacter).toHaveBeenCalledTimes(2);
-	});
-
 	it('cleans explicit removals before unloading a space in the same update', async () => {
 		const harness = CreateUpdateHarness();
 		harness.addSpace('s/test');

@@ -29,6 +29,7 @@ import {
 	ICharacterRoomData,
 	IsAuthorized,
 	KnownObject,
+	LogLevel,
 	Logger,
 	NOT_NARROWING_FALSE,
 	ResolveAssetPreference,
@@ -436,7 +437,7 @@ export class Character {
 			const shardUpdatableResult = pick(result.data, ...CHARACTER_SHARD_UPDATEABLE_PROPERTIES);
 			const originalUpdatableData = pick(character, ...CHARACTER_SHARD_UPDATEABLE_PROPERTIES);
 			if (!isEqual(shardUpdatableResult, originalUpdatableData)) {
-				LogJsonDiff(logger, 'warning', `Character ${id} has invalid data, fixing...\n`, {
+				LogJsonDiff(logger, LogLevel.WARNING, `Character ${id} has invalid data, fixing...\n`, {
 					before: originalUpdatableData,
 					after: shardUpdatableResult,
 				});

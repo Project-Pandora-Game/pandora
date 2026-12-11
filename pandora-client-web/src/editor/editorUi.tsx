@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import { Assert, ParseArrayNotEmpty } from 'pandora-common';
-import { createContext, ReactElement, useContext, useMemo } from 'react';
+import { createContext, Fragment, ReactElement, useContext, useMemo, useRef, useState } from 'react';
 import * as z from 'zod';
 import { useBrowserStorage } from '../browserStorage.ts';
 import { useEvent } from '../common/useEvent.ts';
@@ -38,6 +38,7 @@ const EditorTabNameSchema = z.enum(ParseArrayNotEmpty(TABS.map(([name]) => name)
 const EditorPaneSchema = z.object({
 	id: z.string(),
 	tab: EditorTabNameSchema,
+	width: z.number().positive().optional(),
 });
 type EditorPane = z.infer<typeof EditorPaneSchema>;
 
@@ -61,7 +62,7 @@ const EditorActiveTabsContext = createContext({
 	setPanes: (_panes: EditorPane[]) => { /**/ },
 });
 
-function Tab({ tab, index }: { tab: EditorTabName; index: number; }): ReactElement {
+function Tab({ tab, index, width }: { tab: EditorTabName; index: number; width?: number; }): ReactElement {
 	const { panes, activeTabs, setPanes } = useContext(EditorActiveTabsContext);
 	const paneId = panes[index].id;
 	const setTab = useEvent((newSelection: EditorTabName) => {
@@ -71,7 +72,7 @@ function Tab({ tab, index }: { tab: EditorTabName; index: number; }): ReactEleme
 	});
 	const newTab = useEvent(() => {
 		const nextPanes = panes.slice();
-		nextPanes.splice(index + 1, 0, { id: nanoid(), tab });
+		nextPanes.splice(index + 1, 0, { id: nanoid(), tab, width: panes[index].width });
 		setPanes(nextPanes);
 	});
 	const closeTab = useEvent(() => {
@@ -96,7 +97,7 @@ function Tab({ tab, index }: { tab: EditorTabName; index: number; }): ReactEleme
 	}), [paneId, activeTabs, setTab, closeTab]);
 
 	return (
-		<div className={ currentTab[1] }>
+		<div className={ `editor-pane ${currentTab[1]}` } style={ width == null ? undefined : { flexGrow: width } }>
 			<div className='ui-selector'>
 				{ index > 0 ? (
 					<Button title='Move this tab left' aria-label='Move this tab left' slim className='icon' onClick={ () => moveTab(-1) }>
@@ -156,13 +157,97 @@ function Tab({ tab, index }: { tab: EditorTabName; index: number; }): ReactEleme
 
 export function EditorView(): ReactElement {
 	const [panes, setPanes] = useBrowserStorage<EditorPane[]>('editor-panes', INITIAL_EDITOR_PANES, EditorPanesSchema);
+	const [resizePreview, setResizePreview] = useState<readonly number[]>();
 	const context = useMemo(() => ({ panes, activeTabs: panes.map(({ tab }) => tab), setPanes }), [panes, setPanes]);
+	const finishResize = useEvent((widths: readonly number[]) => {
+		setResizePreview(undefined);
+		setPanes(panes.map((pane, index) => ({ ...pane, width: widths[index] })));
+	});
 
 	return (
 		<EditorActiveTabsContext.Provider value={ context }>
 			<div className='editor'>
-				{ panes.map((pane, index) => <Tab tab={ pane.tab } index={ index } key={ pane.id } />) }
+				{ panes.map((pane, index) => (
+					<Fragment key={ pane.id }>
+						<Tab tab={ pane.tab } index={ index } width={ resizePreview?.[index] ?? pane.width } />
+						{ index < panes.length - 1 ? (
+							<PaneDivider
+								index={ index }
+								label={ `Resize ${pane.tab} and ${panes[index + 1].tab} panes` }
+								onPreview={ setResizePreview }
+								onResize={ finishResize }
+							/>
+						) : null }
+					</Fragment>
+				)) }
 			</div>
 		</EditorActiveTabsContext.Provider>
+	);
+}
+
+function PaneDivider({ index, label, onPreview, onResize }: {
+	index: number;
+	label: string;
+	onPreview: (widths: readonly number[] | undefined) => void;
+	onResize: (widths: readonly number[]) => void;
+}): ReactElement {
+	const drag = useRef<{ pointerId: number; startX: number; resize: (offset: number) => number[]; } | null>(null);
+
+	function startResize(divider: HTMLDivElement) {
+		const panes = Array.from(divider.parentElement?.children ?? []).filter((element) => element.classList.contains('editor-pane'));
+		const widths = panes.map((pane) => pane.getBoundingClientRect().width);
+		const leftMinimum = Number.parseFloat(getComputedStyle(panes[index]).minWidth);
+		const rightMinimum = Number.parseFloat(getComputedStyle(panes[index + 1]).minWidth);
+		return (offset: number) => {
+			const delta = Math.min(widths[index + 1] - rightMinimum, Math.max(leftMinimum - widths[index], offset));
+			const result = widths.slice();
+			result[index] += delta;
+			result[index + 1] -= delta;
+			return result;
+		};
+	}
+
+	return (
+		<div
+			className='editor-pane-divider'
+			role='separator'
+			aria-orientation='vertical'
+			aria-label={ label }
+			tabIndex={ 0 }
+			onPointerDown={ (event) => {
+				if (event.button !== 0 || drag.current != null)
+					return;
+				drag.current = {
+					pointerId: event.pointerId,
+					startX: event.clientX,
+					resize: startResize(event.currentTarget),
+				};
+				event.currentTarget.setPointerCapture(event.pointerId);
+			} }
+			onPointerMove={ (event) => {
+				const activeDrag = drag.current;
+				if (activeDrag?.pointerId === event.pointerId)
+					onPreview(activeDrag.resize(event.clientX - activeDrag.startX));
+			} }
+			onPointerUp={ (event) => {
+				const activeDrag = drag.current;
+				if (activeDrag?.pointerId !== event.pointerId)
+					return;
+				drag.current = null;
+				onResize(activeDrag.resize(event.clientX - activeDrag.startX));
+			} }
+			onLostPointerCapture={ (event) => {
+				if (drag.current?.pointerId !== event.pointerId)
+					return;
+				drag.current = null;
+				onPreview(undefined);
+			} }
+			onKeyDown={ (event) => {
+				if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
+					return;
+				event.preventDefault();
+				onResize(startResize(event.currentTarget)(event.key === 'ArrowLeft' ? -24 : 24));
+			} }
+		/>
 	);
 }

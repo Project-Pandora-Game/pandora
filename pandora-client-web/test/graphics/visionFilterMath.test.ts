@@ -6,6 +6,11 @@ import {
 	type BlindfoldRadialFadeOptions,
 	type RgbaColor,
 } from '../../src/graphics/common/blindfoldVisionMath.ts';
+import {
+	BLIND_RADIAL_VISION_PROFILE_DEFAULTS,
+	BuildBlindRadialVisionSettings,
+	BuildConfiguredBlindRadialVisionSettings,
+} from '../../src/graphics/common/visionEffectConfig.ts';
 
 function NormalizeByteColor(color: readonly [number, number, number, number]): RgbaColor {
 	return [
@@ -88,5 +93,59 @@ describe('Vision filter reference math', () => {
 			0.003333, 0.003333, 0.993333, 0, 0,
 			0, 0, 0, 1, 0,
 		]);
+	});
+
+	it('allows an extended radial blind profile without changing the base blind effect', () => {
+		expect(BuildConfiguredBlindRadialVisionSettings(5, 2_000, 3_000, {
+			...BLIND_RADIAL_VISION_PROFILE_DEFAULTS,
+			clearRadiusAtNoBlindness: 500,
+			clearRadiusAtFullBlindness: 100,
+			darkRadiusAtNoBlindness: 900,
+			darkRadiusAtFullBlindness: 300,
+			opacityAtFullBlindness: 0.8,
+			color: [0.1, 0.2, 0.3],
+		})).toEqual({
+			frameWidth: 2_000,
+			frameHeight: 3_000,
+			centerX: 1_000,
+			centerY: 1_500,
+			startRadius: 600,
+			endRadius: 1_200,
+			color: [0.1, 0.2, 0.3],
+			colorAlpha: 0.4,
+		});
+	});
+
+	it('maps named asset blind vision profiles to different radial settings', () => {
+		expect(BuildBlindRadialVisionSettings(10, 1_000, 1_500, 'soft')).toEqual({
+			frameWidth: 1_000,
+			frameHeight: 1_500,
+			centerX: 500,
+			centerY: 750,
+			startRadius: 120,
+			endRadius: 760,
+			color: [0, 0, 0],
+			colorAlpha: 0.85,
+		});
+		expect(BuildBlindRadialVisionSettings(10, 1_000, 1_500, 'narrow')).toEqual({
+			frameWidth: 1_000,
+			frameHeight: 1_500,
+			centerX: 500,
+			centerY: 750,
+			startRadius: 0,
+			endRadius: 300,
+			color: [0, 0, 0],
+			colorAlpha: 1,
+		});
+		expect(BuildBlindRadialVisionSettings(10, 1_000, 1_500, 'covered')).toEqual({
+			frameWidth: 1_000,
+			frameHeight: 1_500,
+			centerX: 500,
+			centerY: 750,
+			startRadius: 0,
+			endRadius: 180,
+			color: [0, 0, 0],
+			colorAlpha: 1,
+		});
 	});
 });

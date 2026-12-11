@@ -1,6 +1,9 @@
-import { Suspense, useEffect, useState, type ReactElement } from 'react';
+import { AssertNotNullable } from 'pandora-common';
+import { Suspense, useEffect, type ReactElement } from 'react';
 import { MemoryRouter, Navigate, Route, Routes, UNSAFE_LocationContext, useLocation } from 'react-router';
+import * as z from 'zod';
 import closeIcon from '../../assets/icons/cross.svg';
+import { useBrowserSessionStorage } from '../../browserStorage.ts';
 import type { ChildrenProps } from '../../common/reactTypes.ts';
 import { CharacterRestrictionOverrideDialogContext } from '../../components/characterRestrictionOverride/characterRestrictionOverride.tsx';
 import { Button, IconButton } from '../../components/common/button/button.tsx';
@@ -17,12 +20,18 @@ import { ChatInputContextProvider } from '../../ui/components/chat/chatInput.tsx
 import { RoomScreen } from '../../ui/screens/room/room.tsx';
 import { RoomItemDialogsProvider } from '../../ui/screens/room/roomItemDialog.tsx';
 import { SettingsScreen } from '../../ui/screens/settings/settings.tsx';
+import { useEditorTabContext } from '../editorUiContex.tsx';
 import './pandoraEditorInstance.scss';
 
-type PandoraOpenMode = 'closed' | 'docked' | 'full-window';
+// Accept the earlier open/closed state so a running editor restores its docked instance.
+const PandoraOpenModeSchema = z.union([z.enum(['closed', 'docked', 'full-window']), z.boolean()]);
 
 export function PandoraInnerInstanceDriver(): ReactElement {
-	const [mode, setMode] = useState<PandoraOpenMode>('closed');
+	const { paneId } = useEditorTabContext();
+	AssertNotNullable(paneId);
+	const [savedMode, setMode] = useBrowserSessionStorage(`editor-pandora-open.${paneId}`, 'closed', PandoraOpenModeSchema);
+	const mode = savedMode === true ? 'docked' :
+		savedMode === false ? 'closed' : savedMode;
 
 	if (mode !== 'closed') {
 		const instance = <PandoraEditorInstance close={ () => setMode('closed') } />;

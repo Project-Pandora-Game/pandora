@@ -126,7 +126,7 @@ export function RoomGraphicsInteractive({
 	const { settings: radialSettings, scope: visionScope, fadeFrame, makeRadialFilter } = usePlayerRoomVision(
 		roomBackground.imageSize[0], roomBackground.imageSize[1],
 	);
-	const playerVisionFilters = usePlayerVisionFiltersFactory(false, { includeBlindnessFilter: radialSettings == null, makeRadialFilter });
+	const playerVisionFilters = usePlayerVisionFiltersFactory(false, { includeBlindnessFilter: false, makeRadialFilter });
 	const playerSelfVisionFilters = usePlayerVisionFiltersFactory(true, { includeBlindnessFilter: false });
 	const backgroundFilters = useMemo(playerVisionFilters, [playerVisionFilters]);
 

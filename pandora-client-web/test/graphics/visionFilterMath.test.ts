@@ -9,6 +9,7 @@ import {
 import {
 	BLIND_RADIAL_VISION_PROFILE_DEFAULTS,
 	BuildBlindRadialVisionSettings,
+	BuildBaseBlindRadialVisionSettings,
 	BuildConfiguredBlindRadialVisionSettings,
 } from '../../src/graphics/common/visionEffectConfig.ts';
 
@@ -93,6 +94,43 @@ describe('Vision filter reference math', () => {
 			0.003333, 0.003333, 0.993333, 0, 0,
 			0, 0, 0, 1, 0,
 		]);
+	});
+
+	it('maps base blind level to configurable radial fade settings', () => {
+		expect(BuildBaseBlindRadialVisionSettings(0, 1_000, 1_500)).toBeUndefined();
+		expect(BuildBaseBlindRadialVisionSettings(5, 1_000, 1_500)).toEqual({
+			frameWidth: 1_000,
+			frameHeight: 1_500,
+			centerX: 500,
+			centerY: 750,
+			startRadius: 375,
+			endRadius: 750,
+			color: [0, 0, 0],
+			colorAlpha: 0.92,
+		});
+		expect(BuildBaseBlindRadialVisionSettings(10, 1_000, 1_500)).toEqual({
+			frameWidth: 1_000,
+			frameHeight: 1_500,
+			centerX: 500,
+			centerY: 750,
+			startRadius: 23,
+			endRadius: 46,
+			color: [0, 0, 0],
+			colorAlpha: 1,
+		});
+	});
+
+	it('interpolates fractional blindness levels and scales the radius to the room', () => {
+		expect(BuildBlindRadialVisionSettings(5.5, 2_000, 3_000)).toMatchObject({
+			startRadius: 675,
+			endRadius: 1_350,
+			colorAlpha: 0.96,
+		});
+		expect(BuildBlindRadialVisionSettings(9.5, 1_000, 1_500)).toMatchObject({
+			startRadius: 24.5,
+			endRadius: 98,
+			colorAlpha: 1,
+		});
 	});
 
 	it('allows an extended radial blind profile without changing the base blind effect', () => {

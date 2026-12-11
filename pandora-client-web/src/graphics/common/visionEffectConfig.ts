@@ -16,15 +16,15 @@ export type RadialBlindnessLevel = {
 // Array index is the blindness level. The Asset Editor can export a replacement.
 export const BASE_BLIND_RADIAL_VISION_LEVELS = [
 	{ diameter: 3000, fadePercent: 50, opacity: 0 }, // 0
-	{ diameter: 2700, fadePercent: 50, opacity: 0.2 }, // 1
-	{ diameter: 2400, fadePercent: 50, opacity: 0.4 }, // 2
-	{ diameter: 2100, fadePercent: 50, opacity: 0.6 }, // 3
-	{ diameter: 1800, fadePercent: 50, opacity: 0.8 }, // 4
-	{ diameter: 1500, fadePercent: 50, opacity: 1 }, // 5
+	{ diameter: 2700, fadePercent: 50, opacity: 0.25 }, // 1
+	{ diameter: 2400, fadePercent: 50, opacity: 0.45 }, // 2
+	{ diameter: 2100, fadePercent: 50, opacity: 0.65 }, // 3
+	{ diameter: 1800, fadePercent: 50, opacity: 0.82 }, // 4
+	{ diameter: 1500, fadePercent: 50, opacity: 0.92 }, // 5
 	{ diameter: 1200, fadePercent: 50, opacity: 1 }, // 6
-	{ diameter: 900, fadePercent: 50, opacity: 1 }, // 7
+	{ diameter: 900, fadePercent: 100, opacity: 1 }, // 7
 	{ diameter: 600, fadePercent: 50, opacity: 1 }, // 8
-	{ diameter: 300, fadePercent: 50, opacity: 1 }, // 9
+	{ diameter: 300, fadePercent: 100, opacity: 1 }, // 9
 	{ diameter: 92, fadePercent: 50, opacity: 1 }, // 10
 ] as const satisfies readonly RadialBlindnessLevel[] & { length: 11; };
 
@@ -154,6 +154,25 @@ export function BuildConfiguredBlindRadialVisionSettings(
 	};
 }
 
+export function BuildBaseBlindRadialVisionSettings(
+	blindness: number,
+	frameWidth: number,
+	frameHeight: number,
+): BlindfoldRadialFadeOptions | undefined {
+	if (!Number.isFinite(blindness) || blindness <= 0)
+		return undefined;
+
+	const level = Math.min(blindness, MAX_BLINDNESS_LEVEL);
+	const lower = BASE_BLIND_RADIAL_VISION_LEVELS[Math.floor(level)];
+	const upper = BASE_BLIND_RADIAL_VISION_LEVELS[Math.ceil(level)];
+	const amount = level - Math.floor(level);
+	return BuildRadialVisionLevelSettings({
+		diameter: Lerp(lower.diameter, upper.diameter, amount),
+		fadePercent: Lerp(lower.fadePercent, upper.fadePercent, amount),
+		opacity: Lerp(lower.opacity, upper.opacity, amount),
+	}, frameWidth, frameHeight);
+}
+
 export function BuildBlindRadialVisionSettings(
 	blindness: number,
 	frameWidth: number,
@@ -161,7 +180,7 @@ export function BuildBlindRadialVisionSettings(
 	profile: BlindVisionProfileName = 'base',
 ): BlindfoldRadialFadeOptions | undefined {
 	if (profile === 'base')
-		return undefined;
+		return BuildBaseBlindRadialVisionSettings(blindness, frameWidth, frameHeight);
 
 	return BuildConfiguredBlindRadialVisionSettings(
 		blindness,

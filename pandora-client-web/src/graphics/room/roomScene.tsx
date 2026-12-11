@@ -12,7 +12,8 @@ import { ReactElement, useCallback, useMemo } from 'react';
 import type { Character } from '../../character/character.ts';
 import { Container } from '../baseComponents/container.ts';
 import { Graphics } from '../baseComponents/graphics.ts';
-import { usePlayerVisionFiltersFactory } from '../common/visionFilters.tsx';
+import { BlindfoldRoomCharacterLayer, BlindfoldVisionOverlay } from '../common/blindfoldVisionOverlay.tsx';
+import { usePlayerRoomVision, usePlayerVisionFiltersFactory } from '../common/visionFilters.tsx';
 import { GraphicsBackground } from '../graphicsBackground.tsx';
 import { RoomCharacter } from './roomCharacter.tsx';
 import { RoomDevice } from './roomDevice.tsx';
@@ -54,8 +55,11 @@ export function RoomGraphics({
 
 	const { roomBackground } = room;
 	const projectionResolver = useRoomViewProjection(roomBackground);
-	const playerVisionFilters = usePlayerVisionFiltersFactory(false);
-	const playerSelfVisionFilters = usePlayerVisionFiltersFactory(true);
+	const { settings: radialSettings, scope: visionScope, fadeFrame, makeRadialFilter } = usePlayerRoomVision(
+		roomBackground.imageSize[0], roomBackground.imageSize[1],
+	);
+	const playerVisionFilters = usePlayerVisionFiltersFactory(false, { includeBlindnessFilter: false, makeRadialFilter });
+	const playerSelfVisionFilters = usePlayerVisionFiltersFactory(true, { includeBlindnessFilter: false });
 	const backgroundFilters = useMemo(playerVisionFilters, [playerVisionFilters]);
 
 	const borderDraw = useCallback((g: PIXI.GraphicsContext) => {
@@ -77,7 +81,7 @@ export function RoomGraphics({
 					/>
 				</>
 			) : null }
-			<Container sortableChildren>
+			<BlindfoldRoomCharacterLayer scope={ visionScope } makeRadialFilter={ makeRadialFilter }>
 				{ useMemo((): readonly ReactElement[] => {
 					return room.items.map((item) => {
 						if (item.isType('roomDevice') && item.isDeployed()) {
@@ -131,7 +135,15 @@ export function RoomGraphics({
 						/>
 					);
 				}) }
-			</Container>
+			</BlindfoldRoomCharacterLayer>
+			{ radialSettings != null ? (
+				<BlindfoldVisionOverlay
+					settings={ radialSettings }
+					scope={ visionScope }
+					frameRef={ fadeFrame }
+					frameOnly={ makeRadialFilter != null }
+				/>
+			) : null }
 		</Container>
 	);
 }

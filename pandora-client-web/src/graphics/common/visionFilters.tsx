@@ -6,7 +6,7 @@ import {
 	type CharacterHideSetting,
 } from 'pandora-common';
 import * as PIXI from 'pixi.js';
-import { createContext, useCallback, useContext, useMemo, type ReactElement } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, type ReactElement } from 'react';
 import { Character, useCharacterData, useCharacterRestrictionManager } from '../../character/character.ts';
 import type { ChildrenProps } from '../../common/reactTypes.ts';
 import { useAccountContacts } from '../../components/accountContacts/accountContactContext.ts';
@@ -15,6 +15,17 @@ import { useObservable } from '../../observable.ts';
 import { useAccountSettings } from '../../services/accountLogic/accountManagerHooks.ts';
 import { useActionSpaceContext } from '../../services/gameLogic/gameStateHooks.ts';
 import { CharacterTemporaryHiding } from '../../ui/screens/room/roomState.ts';
+import { RoomRadialFadeFilterContext, useBlindfoldVisionAnchorScope } from './blindfoldVisionOverlay.tsx';
+import { BlindfoldRadialFadeFilter, CreateGrayWorldFilter } from './blindfoldVisionFilter.ts';
+import { BuildBlindRadialVisionSettings, BuildRadialVisionLevelSettings, MAX_BLINDNESS_LEVEL, type RadialBlindnessLevel } from './visionEffectConfig.ts';
+
+export const RoomBlindnessPreviewContext = createContext<{
+	blindness: number;
+	radial?: RadialBlindnessLevel;
+	keepAvatarVisible: boolean;
+	blur: number;
+	grayWorld: number;
+} | null>(null);
 
 export type VisionFilterBypass = null | 'no-ghost' | 'bypass';
 const VisionFilterBypassContext = createContext<VisionFilterBypass>(null);
@@ -27,22 +38,33 @@ export function VisionFilterBypass({ children, setting }: ChildrenProps & { sett
 	);
 }
 
-export function usePlayerVisionFiltersFactory(targetIsPlayer: boolean): () => readonly PIXI.Filter[] {
+export type PlayerVisionFiltersOptions = {
+	readonly includeBlindnessFilter?: boolean;
+	readonly makeRadialFilter?: (() => PIXI.Filter) | null;
+};
+
+export function usePlayerVisionFiltersFactory(targetIsPlayer: boolean, options?: PlayerVisionFiltersOptions): () => readonly PIXI.Filter[] {
 	const { player, globalState } = usePlayerState();
 	const spaceContext = useActionSpaceContext();
 	const restrictionManager = useCharacterRestrictionManager(player, globalState, spaceContext);
-	const blindness = restrictionManager.getBlindness();
-	const blurines = clamp(restrictionManager.getEffects().blurVision, 0, 16);
+	const preview = useContext(RoomBlindnessPreviewContext);
+	const inheritedRadialFilter = useContext(RoomRadialFadeFilterContext);
+	const makeRadialFilter = options?.makeRadialFilter ?? inheritedRadialFilter;
+	const blindness = preview?.blindness ?? restrictionManager.getBlindness();
+	const blurines = clamp(preview?.blur ?? restrictionManager.getEffects().blurVision, 0, 16);
+	const grayWorld = preview?.grayWorld ?? 0;
+	const keepAvatarVisible = preview?.keepAvatarVisible ?? true;
 	const bypass = useContext(VisionFilterBypassContext);
+	const includeBlindnessFilter = preview != null || (makeRadialFilter == null && (options?.includeBlindnessFilter ?? true));
 
 	return useCallback((): PIXI.Filter[] => {
-		if (targetIsPlayer || bypass === 'bypass')
+		if ((targetIsPlayer && keepAvatarVisible) || bypass === 'bypass')
 			return [];
 		const filters: PIXI.Filter[] = [];
 
-		if (blindness > 0) {
+		if (includeBlindnessFilter && blindness > 0) {
 			const filter = new PIXI.ColorMatrixFilter({ resolution: 'inherit' });
-			filter.brightness(1 - blindness / 10, false);
+			filter.brightness(1 - blindness / MAX_BLINDNESS_LEVEL, false);
 			filters.push(filter);
 		}
 
@@ -57,13 +79,47 @@ export function usePlayerVisionFiltersFactory(targetIsPlayer: boolean): () => re
 			filters.push(filter);
 		}
 
+		const grayWorldFilter = CreateGrayWorldFilter(grayWorld);
+		if (grayWorldFilter != null)
+			filters.push(grayWorldFilter);
+		if (makeRadialFilter != null)
+			filters.push(makeRadialFilter());
+
 		return filters;
-	}, [blindness, blurines, targetIsPlayer, bypass]);
+	}, [blindness, blurines, grayWorld, includeBlindnessFilter, keepAvatarVisible, makeRadialFilter, targetIsPlayer, bypass]);
 }
 
-export function usePlayerVisionFilters(targetIsPlayer: boolean): readonly PIXI.Filter[] {
-	const factory = usePlayerVisionFiltersFactory(targetIsPlayer);
+export function usePlayerVisionFilters(targetIsPlayer: boolean, options?: PlayerVisionFiltersOptions): readonly PIXI.Filter[] {
+	const factory = usePlayerVisionFiltersFactory(targetIsPlayer, options);
 	return useMemo(factory, [factory]);
+}
+
+export function usePlayerRoomVision(frameWidth: number, frameHeight: number) {
+	const { player, globalState } = usePlayerState();
+	const spaceContext = useActionSpaceContext();
+	const restrictionManager = useCharacterRestrictionManager(player, globalState, spaceContext);
+	const blindness = restrictionManager.getBlindness();
+	const blindVisionProfile = restrictionManager.getProperties().vision.blind?.profile;
+	const bypass = useContext(VisionFilterBypassContext);
+	const preview = useContext(RoomBlindnessPreviewContext);
+
+	const settings = useMemo(() => {
+		if (bypass === 'bypass')
+			return undefined;
+		if (preview == null)
+			return BuildBlindRadialVisionSettings(blindness, frameWidth, frameHeight, blindVisionProfile);
+		return preview.radial == null ? undefined : BuildRadialVisionLevelSettings(preview.radial, frameWidth, frameHeight);
+	}, [blindness, blindVisionProfile, bypass, frameWidth, frameHeight, preview]);
+	const scope = useBlindfoldVisionAnchorScope(player.id, settings != null);
+	const fadeFrame = useRef<PIXI.Sprite>(null);
+	const keepAvatarVisible = preview?.keepAvatarVisible ?? true;
+	const makeRadialFilter = useMemo(() => {
+		// Filter the original draw layers so foreground objects still occlude the viewer.
+		return keepAvatarVisible && settings != null
+			? () => new BlindfoldRadialFadeFilter(settings, fadeFrame, scope?.anchors, true)
+			: null;
+	}, [keepAvatarVisible, settings, scope]);
+	return { settings, scope, fadeFrame, makeRadialFilter };
 }
 
 type CharacterDisplayStyle = CharacterHideSetting | 'darken';

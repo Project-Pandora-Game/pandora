@@ -1,5 +1,5 @@
 import { isEqual, last, uniq } from 'lodash-es';
-import { Assert, AsyncSynchronized, CharacterId, CloneDeepMutable, CreateManuallyResolvedPromise, GetLogger, IsNotNullable, Logger, ManuallyResolvedPromise, SpaceId, type ChatMessageDirectoryAction } from 'pandora-common';
+import { Assert, CharacterId, CloneDeepMutable, CreateManuallyResolvedPromise, GetLogger, IsNotNullable, Logger, ManuallyResolvedPromise, SpaceId, type ChatMessageDirectoryAction } from 'pandora-common';
 import type { IDirectoryShardInfo, IShardTokenType } from 'pandora-common/networking/api/directory_client';
 import type { IDirectoryShardUpdate, IShardCharacterDefinition, IShardDirectoryArgument, IShardDirectoryPromiseResult, IShardSpaceDefinition, SpaceCharacterRemoval } from 'pandora-common/networking/api/directory_shard';
 import type { Account } from '../account/account.ts';
@@ -12,6 +12,10 @@ import { SpaceManager } from '../spaces/spaceManager.ts';
 import { Sleep } from '../utility.ts';
 import { SHARD_TIMEOUT, ShardManager } from './shardManager.ts';
 import type { IConnectedTokenInfo } from './shardTokenStore.ts';
+
+const SHARD_UPDATE_BATCH_DELAY = 100;
+const SHARD_UPDATE_RETRY_DELAY = 1_000;
+const SHARD_UPDATE_MAX_ATTEMPTS = 3;
 
 export class Shard {
 	public readonly id;
@@ -68,6 +72,11 @@ export class Shard {
 		Assert(isEqual(this.features, data.features), `Shard's features cannot change`);
 		Assert(this.version === data.version, `Shard's version cannot change`);
 
+		// Release operations waiting on the old connection before disconnecting characters.
+		// The registration response carries the full Directory state and any unacknowledged events.
+		this.rejectUpdates(new Error('Shard connection replaced while updating'));
+		this.updateReasons.clear();
+
 		// Characters and spaces from shard are ignored, Directory is source of truth on reconnect
 
 		// Remove characters that should be connected but are not anymore
@@ -80,16 +89,6 @@ export class Shard {
 		this.setConnection(connection);
 		this.logger.info('Reconnected');
 		ConnectionManagerClient.onShardListChange();
-
-		// If anyone is waiting for update, resolve it after sending data back
-		if (this.updatePending != null) {
-			const update = this.updatePending;
-			this.updatePending = null;
-			this.updateReasons.clear();
-			setTimeout(() => {
-				update.resolve();
-			}, 100);
-		}
 
 		return {
 			shardId: this.id,
@@ -221,6 +220,7 @@ export class Shard {
 		if (connection) {
 			connection.shard = this;
 			this.shardConnection = connection;
+			this.scheduleUpdate();
 		} else {
 			// Do not trigger timeout if we are already stopping
 			if (!this.stopping) {
@@ -264,12 +264,8 @@ export class Shard {
 		this.stopping = true;
 		this.setConnection(null);
 
-		// Force-reject any pending updates that were scheduled before shard's stop
-		if (this.updatePending) {
-			const update = this.updatePending;
-			this.updatePending = null;
-			update.reject('Shard deleted');
-		}
+		this.rejectUpdates(new Error('Shard deleted'));
+		this.updateReasons.clear();
 
 		// Development shards wait for another shard to be present before reassign (for up to 60 seconds)
 		if (attemptReassign && this.features.includes('development')) {
@@ -311,10 +307,14 @@ export class Shard {
 
 	private updateReasons = new Set<keyof IDirectoryShardUpdate>();
 	private updatePending: ManuallyResolvedPromise<void> | null = null;
+	private updateInFlight: ManuallyResolvedPromise<void> | null = null;
+	private updateTimer: NodeJS.Timeout | null = null;
+	private failedUpdateAttempts = 0;
 
 	public update(...reasons: (keyof IDirectoryShardUpdate | null)[]): Promise<void> {
 		Assert(this._registered);
-		if (this.stopping)
+		// Registration already sends a full snapshot, including changes made during registration.
+		if (this.stopping || this.reconnecting)
 			return Promise.resolve();
 
 		for (const r of reasons) {
@@ -322,96 +322,119 @@ export class Shard {
 				this.updateReasons.add(r);
 			}
 		}
-		if (this.updatePending == null) {
-			this.updatePending = CreateManuallyResolvedPromise();
-			setTimeout(() => {
-				const update = this.updatePending;
-				// If someone resolved the update meanwhile, do nothing
-				if (update == null)
-					return;
-
-				this.updatePending = null;
-				this._sendUpdate()
-					.then((result) => {
-						if (result) {
-							update.resolve();
-						} else {
-							// If update failed, requeue it
-							if (this.updatePending == null) {
-								this.updatePending = update;
-							} else {
-								this.updatePending.promise.then(update.resolve, update.reject);
-							}
-						}
-					}, (error) => {
-						this.logger.fatal('Error while running sendUpdate:', error);
-						update.reject(new Error('Update failed', { cause: error }));
-					});
-			}, 100);
-		}
-
+		this.updatePending ??= CreateManuallyResolvedPromise();
+		this.scheduleUpdate();
 		return this.updatePending.promise;
 	}
 
-	@AsyncSynchronized()
-	private async _sendUpdate(): Promise<boolean> {
-		if (this.stopping || this.reconnecting || this.updateReasons.size === 0)
-			return true;
-		if (!this.shardConnection)
-			return false;
+	private scheduleUpdate(delay = SHARD_UPDATE_BATCH_DELAY): void {
+		if (this.updateTimer || this.updateInFlight || !this.updatePending || !this.shardConnection || this.stopping || this.reconnecting)
+			return;
 
+		this.updateTimer = setTimeout(() => {
+			this.updateTimer = null;
+			const connection = this.shardConnection;
+			const batch = this.updatePending;
+			if (!connection || !batch || this.stopping || this.reconnecting)
+				return;
+
+			this.updatePending = null;
+			this.updateInFlight = batch;
+			this.sendUpdate(connection, batch).catch((error: unknown) => {
+				this.rejectUpdates(new Error('Shard update failed', { cause: error }));
+				this.logger.fatal('Error while running sendUpdate:', error);
+			});
+		}, delay);
+	}
+
+	private rejectUpdates(error: Error): void {
+		if (this.updateTimer != null) {
+			clearTimeout(this.updateTimer);
+			this.updateTimer = null;
+		}
+		this.updateInFlight?.reject(error);
+		this.updatePending?.reject(error);
+		this.updateInFlight = null;
+		this.updatePending = null;
+		this.failedUpdateAttempts = 0;
+	}
+
+	private async sendUpdate(connection: IConnectionShard, batch: ManuallyResolvedPromise<void>): Promise<void> {
 		const update: Partial<IDirectoryShardUpdate> = {};
-		const updateReasons = Array.from(this.updateReasons);
-		this.updateReasons.clear();
+		const reasons = this.updateReasons;
+		this.updateReasons = new Set();
 
-		if (updateReasons.includes('characters')) {
+		if (reasons.has('characters')) {
 			update.characters = this.makeCharacterSetupList();
 		}
-		if (updateReasons.includes('spaces')) {
+		if (reasons.has('spaces')) {
 			update.spaces = this.makeSpacesSetupList();
 		}
-		if (updateReasons.includes('messages')) {
+		if (reasons.has('messages')) {
 			update.messages = this.makeDirectoryActionMessages();
 		}
-		if (updateReasons.includes('spaceCharacterRemovals')) {
+		if (reasons.has('spaceCharacterRemovals')) {
 			update.spaceCharacterRemovals = this.makeSpaceCharacterRemovals();
 		}
 
 		try {
-			await this.shardConnection.awaitResponse('update', update, 10_000);
-			// Cleanup pending messages
-			if (update.messages) {
-				for (const space of this.spaces.values()) {
-					if (!update.messages[space.id])
-						continue;
-					const lastMessage = last(update.messages[space.id]);
-					if (lastMessage !== undefined) {
-						const index = space.pendingMessages.indexOf(lastMessage);
-						if (index >= 0) {
-							space.pendingMessages.splice(0, index + 1);
-						}
-					}
-				}
+			if (reasons.size > 0) {
+				await connection.awaitResponse('update', update, 10_000);
 			}
-			if (update.spaceCharacterRemovals) {
-				for (const space of this.spaces.values()) {
-					if (!update.spaceCharacterRemovals[space.id])
-						continue;
-					const lastRemoval = last(update.spaceCharacterRemovals[space.id]);
-					if (lastRemoval !== undefined) {
-						const index = space.pendingCharacterRemovals.indexOf(lastRemoval);
-						if (index >= 0) {
-							space.pendingCharacterRemovals.splice(0, index + 1);
-						}
-					}
-				}
-			}
+			if (connection !== this.shardConnection)
+				throw new Error('Shard connection changed while updating');
 		} catch (error) {
+			if (this.updateInFlight !== batch)
+				return;
+
 			this.logger.warning('Failed to update shard:', error);
-			updateReasons.forEach((r) => this.updateReasons.add(r));
-			return false;
+			reasons.forEach((reason) => this.updateReasons.add(reason));
+			if (++this.failedUpdateAttempts >= SHARD_UPDATE_MAX_ATTEMPTS) {
+				this.rejectUpdates(new Error('Shard update failed after retries', { cause: error }));
+				return;
+			}
+
+			this.updateInFlight = null;
+			if (this.updatePending == null) {
+				this.updatePending = batch;
+			} else {
+				this.updatePending.promise.then(batch.resolve, batch.reject);
+			}
+			this.scheduleUpdate(SHARD_UPDATE_RETRY_DELAY);
+			return;
 		}
-		return true;
+
+		if (this.updateInFlight !== batch)
+			return;
+
+		this.acknowledgeUpdate(update);
+		this.updateInFlight = null;
+		this.failedUpdateAttempts = 0;
+		batch.resolve();
+		this.scheduleUpdate();
+	}
+
+	private acknowledgeUpdate(update: Partial<IDirectoryShardUpdate>): void {
+		// Only discard events included in the acknowledged snapshot.
+		if (!update.messages && !update.spaceCharacterRemovals)
+			return;
+
+		for (const space of this.spaces.values()) {
+			const lastMessage = last(update.messages?.[space.id]);
+			if (lastMessage !== undefined) {
+				const index = space.pendingMessages.indexOf(lastMessage);
+				if (index >= 0) {
+					space.pendingMessages.splice(0, index + 1);
+				}
+			}
+			const lastRemoval = last(update.spaceCharacterRemovals?.[space.id]);
+			if (lastRemoval !== undefined) {
+				const index = space.pendingCharacterRemovals.indexOf(lastRemoval);
+				if (index >= 0) {
+					space.pendingCharacterRemovals.splice(0, index + 1);
+				}
+			}
+		}
 	}
 
 	private makeCharacterSetupList(): IShardCharacterDefinition[] {

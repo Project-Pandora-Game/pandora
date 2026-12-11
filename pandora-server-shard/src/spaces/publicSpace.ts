@@ -1,5 +1,4 @@
 import type { Immutable } from 'immer';
-import { diffString } from 'json-diff';
 import { isEqual, omit, pick } from 'lodash-es';
 import {
 	AccountId,
@@ -8,6 +7,7 @@ import {
 	AsyncSynchronized,
 	GetLogger,
 	KnownObject,
+	LogLevel,
 	SPACE_SHARD_UPDATEABLE_PROPERTIES,
 	SpaceData,
 	SpaceDataSchema,
@@ -20,6 +20,7 @@ import {
 } from 'pandora-common';
 import type { IShardSpaceDefinition } from 'pandora-common/networking/api/directory_shard';
 import { GetDatabase } from '../database/databaseProvider.ts';
+import { LogJsonDiff } from '../jsonDiff.ts';
 import { DirectoryConnector } from '../networking/socketio_directory_connector.ts';
 import { Space } from './space.ts';
 import { SpaceBot } from './spaceBot.ts';
@@ -274,8 +275,10 @@ export class PublicSpace extends Space {
 		}
 		const spaceWithoutDbData = omit(space, '_id');
 		if (!isEqual(result.data, spaceWithoutDbData)) {
-			const diff = diffString(spaceWithoutDbData, result.data, { color: false });
-			GetLogger('Space').warning(`Space ${id} has invalid data, fixing...\n`, diff);
+			LogJsonDiff(GetLogger('Space'), LogLevel.WARNING, `Space ${id} has invalid data, fixing...\n`, {
+				before: spaceWithoutDbData,
+				after: result.data,
+			});
 			await GetDatabase().setSpaceData(id, pick(result.data, SPACE_SHARD_UPDATEABLE_PROPERTIES), accessId);
 		}
 		return result.data;

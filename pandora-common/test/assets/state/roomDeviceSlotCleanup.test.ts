@@ -27,6 +27,7 @@ describe('room device slot cleanup', () => {
 
 	it('clears slots for explicit removed characters while keeping other slot links valid', () => {
 		let state = CreateGlobalStateWithOccupiedDeviceSlots();
+		expect(state.clearInvalidRoomDeviceSlotOccupancy('c1')).toBe(state);
 		state = state.withCharacter('c1', null);
 
 		state = state.clearInvalidRoomDeviceSlotOccupancy('c1');
@@ -36,6 +37,7 @@ describe('room device slot cleanup', () => {
 			['slot_2', 'c2'],
 		]));
 		expect(GetRoomDeviceWearablePart(state, 'c2').roomDevice).toBe(roomDevice);
+		expect(state.clearInvalidRoomDeviceSlotOccupancy('c1')).toBe(state);
 	});
 
 	it('clears slots for characters missing from the loaded space character set', () => {

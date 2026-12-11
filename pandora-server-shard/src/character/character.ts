@@ -1,5 +1,4 @@
 import { Immutable } from 'immer';
-import { diffString } from 'json-diff';
 import { clone, cloneDeep, isEqual, pick } from 'lodash-es';
 import {
 	AccountRole,
@@ -30,6 +29,7 @@ import {
 	ICharacterRoomData,
 	IsAuthorized,
 	KnownObject,
+	LogLevel,
 	Logger,
 	NOT_NARROWING_FALSE,
 	ResolveAssetPreference,
@@ -48,6 +48,7 @@ import {
 import type { IShardAccountDefinition, IShardCharacterDefinition } from 'pandora-common/networking/api/directory_shard';
 import { assetManager } from '../assets/assetManager.ts';
 import { GetDatabase } from '../database/databaseProvider.ts';
+import { LogJsonDiff } from '../jsonDiff.ts';
 import { ClientConnection } from '../networking/connection_client.ts';
 import { DirectoryConnector } from '../networking/socketio_directory_connector.ts';
 import { PersonalSpace } from '../spaces/personalSpace.ts';
@@ -436,8 +437,10 @@ export class Character {
 			const shardUpdatableResult = pick(result.data, ...CHARACTER_SHARD_UPDATEABLE_PROPERTIES);
 			const originalUpdatableData = pick(character, ...CHARACTER_SHARD_UPDATEABLE_PROPERTIES);
 			if (!isEqual(shardUpdatableResult, originalUpdatableData)) {
-				const diff = diffString(originalUpdatableData, shardUpdatableResult, { color: false });
-				logger.warning(`Character ${id} has invalid data, fixing...\n`, diff);
+				LogJsonDiff(logger, LogLevel.WARNING, `Character ${id} has invalid data, fixing...\n`, {
+					before: originalUpdatableData,
+					after: shardUpdatableResult,
+				});
 				await GetDatabase().setCharacter(id, shardUpdatableResult, accessId);
 			}
 		}

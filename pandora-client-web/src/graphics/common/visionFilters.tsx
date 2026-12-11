@@ -6,7 +6,7 @@ import {
 	type CharacterHideSetting,
 } from 'pandora-common';
 import * as PIXI from 'pixi.js';
-import { createContext, useCallback, useContext, useMemo, type ReactElement } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, type ReactElement } from 'react';
 import { Character, useCharacterData, useCharacterRestrictionManager } from '../../character/character.ts';
 import type { ChildrenProps } from '../../common/reactTypes.ts';
 import { useAccountContacts } from '../../components/accountContacts/accountContactContext.ts';
@@ -15,6 +15,9 @@ import { useObservable } from '../../observable.ts';
 import { useAccountSettings } from '../../services/accountLogic/accountManagerHooks.ts';
 import { useActionSpaceContext } from '../../services/gameLogic/gameStateHooks.ts';
 import { CharacterTemporaryHiding } from '../../ui/screens/room/roomState.ts';
+import { RoomRadialFadeFilterContext, useBlindfoldVisionAnchorScope } from './blindfoldVisionOverlay.tsx';
+import { BlindfoldRadialFadeFilter } from './blindfoldVisionFilter.ts';
+import { BuildBlindRadialVisionSettings, MAX_BLINDNESS_LEVEL } from './visionEffectConfig.ts';
 
 export type VisionFilterBypass = null | 'no-ghost' | 'bypass';
 const VisionFilterBypassContext = createContext<VisionFilterBypass>(null);
@@ -27,22 +30,30 @@ export function VisionFilterBypass({ children, setting }: ChildrenProps & { sett
 	);
 }
 
-export function usePlayerVisionFiltersFactory(targetIsPlayer: boolean): () => readonly PIXI.Filter[] {
+export type PlayerVisionFiltersOptions = {
+	readonly includeBlindnessFilter?: boolean;
+	readonly makeRadialFilter?: (() => PIXI.Filter) | null;
+};
+
+export function usePlayerVisionFiltersFactory(targetIsPlayer: boolean, options?: PlayerVisionFiltersOptions): () => readonly PIXI.Filter[] {
 	const { player, globalState } = usePlayerState();
 	const spaceContext = useActionSpaceContext();
 	const restrictionManager = useCharacterRestrictionManager(player, globalState, spaceContext);
+	const inheritedRadialFilter = useContext(RoomRadialFadeFilterContext);
+	const makeRadialFilter = options?.makeRadialFilter ?? inheritedRadialFilter;
 	const blindness = restrictionManager.getBlindness();
 	const blurines = clamp(restrictionManager.getEffects().blurVision, 0, 16);
 	const bypass = useContext(VisionFilterBypassContext);
+	const includeBlindnessFilter = makeRadialFilter == null && (options?.includeBlindnessFilter ?? true);
 
 	return useCallback((): PIXI.Filter[] => {
 		if (targetIsPlayer || bypass === 'bypass')
 			return [];
 		const filters: PIXI.Filter[] = [];
 
-		if (blindness > 0) {
+		if (includeBlindnessFilter && blindness > 0) {
 			const filter = new PIXI.ColorMatrixFilter({ resolution: 'inherit' });
-			filter.brightness(1 - blindness / 10, false);
+			filter.brightness(1 - blindness / MAX_BLINDNESS_LEVEL, false);
 			filters.push(filter);
 		}
 
@@ -57,13 +68,40 @@ export function usePlayerVisionFiltersFactory(targetIsPlayer: boolean): () => re
 			filters.push(filter);
 		}
 
+		if (makeRadialFilter != null)
+			filters.push(makeRadialFilter());
+
 		return filters;
-	}, [blindness, blurines, targetIsPlayer, bypass]);
+	}, [blindness, blurines, includeBlindnessFilter, makeRadialFilter, targetIsPlayer, bypass]);
 }
 
-export function usePlayerVisionFilters(targetIsPlayer: boolean): readonly PIXI.Filter[] {
-	const factory = usePlayerVisionFiltersFactory(targetIsPlayer);
+export function usePlayerVisionFilters(targetIsPlayer: boolean, options?: PlayerVisionFiltersOptions): readonly PIXI.Filter[] {
+	const factory = usePlayerVisionFiltersFactory(targetIsPlayer, options);
 	return useMemo(factory, [factory]);
+}
+
+export function usePlayerRoomVision(frameWidth: number, frameHeight: number) {
+	const { player, globalState } = usePlayerState();
+	const spaceContext = useActionSpaceContext();
+	const restrictionManager = useCharacterRestrictionManager(player, globalState, spaceContext);
+	const blindness = restrictionManager.getBlindness();
+	const blindVisionProfile = restrictionManager.getProperties().vision.blind?.profile;
+	const bypass = useContext(VisionFilterBypassContext);
+
+	const settings = useMemo(() => {
+		if (bypass === 'bypass')
+			return undefined;
+		return BuildBlindRadialVisionSettings(blindness, frameWidth, frameHeight, blindVisionProfile);
+	}, [blindness, blindVisionProfile, bypass, frameWidth, frameHeight]);
+	const scope = useBlindfoldVisionAnchorScope(player.id, settings != null);
+	const fadeFrame = useRef<PIXI.Sprite>(null);
+	const makeRadialFilter = useMemo(() => {
+		// Filter the original draw layers so foreground objects still occlude the viewer.
+		return settings != null
+			? () => new BlindfoldRadialFadeFilter(settings, fadeFrame, scope?.anchors, true)
+			: null;
+	}, [settings, scope]);
+	return { settings, scope, fadeFrame, makeRadialFilter };
 }
 
 type CharacterDisplayStyle = CharacterHideSetting | 'darken';

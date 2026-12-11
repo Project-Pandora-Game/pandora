@@ -15,7 +15,7 @@ import {
 	type LayerStateOverrides,
 } from 'pandora-common';
 import type { FederatedPointerEvent, Filter, EventMode as PixiEventMode, Rectangle } from 'pixi.js';
-import { memo, ReactElement, useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { memo, ReactElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { GraphicsManagerInstance } from '../assets/graphicsManager.ts';
 import { ChildrenProps } from '../common/reactTypes.ts';
 import { Observable, useObservable, type ReadonlyObservable } from '../observable.ts';
@@ -23,6 +23,7 @@ import type { ChatroomDebugConfig } from '../ui/screens/room/roomDebug.tsx';
 import { useCharacterPoseEvaluator, type CharacterPoseEvaluator } from './appearanceConditionEvaluator.ts';
 import { Container } from './baseComponents/container.ts';
 import { useAssetPreferenceVisibilityCheck } from './common/assetVisibilityCheck.ts';
+import { BlindfoldVisionAnchor, BlindfoldVisionAnchorContext } from './common/blindfoldVisionOverlay.tsx';
 import type { PointLike } from './common/point.ts';
 import { TransitionedContainer, type PixiTransitionedContainer, type TransitionedContainerCustomProps } from './common/transitions/transitionedContainer.ts';
 import { TransitionHandler, type TransitionHandlerValueProcessor } from './common/transitions/transitionHandler.ts';
@@ -136,6 +137,7 @@ export const GraphicsCharacterWithManager = memo(function GraphicsCharacterWithM
 	graphicsGetter: GraphicsGetterFunction;
 }): ReactElement {
 	const { effectBlinking } = useGraphicsSettings();
+	const visionAnchor = useContext(BlindfoldVisionAnchorContext);
 
 	const [producedEffectiveCharacterState, setProducedEffectiveCharacterState] = useState<AssetFrameworkCharacterState>(characterState);
 	const characterStateTransitionHandler = useRef<TransitionHandler<AssetFrameworkCharacterState> | null>(null);
@@ -339,6 +341,7 @@ export const GraphicsCharacterWithManager = memo(function GraphicsCharacterWithM
 			perPropertyTransitionDuration={ perPropertyMovementTransitionDuration }
 			onTransitionTick={ onTransitionTick }
 		>
+			{ visionAnchor?.characterId === characterState.id ? <BlindfoldVisionAnchor scope={ visionAnchor } /> : null }
 			<GraphicsSuspense loadingCirclePosition={ { x: 500, y: 750 } } sortableChildren>
 				<SwapCullingDirectionObservable swap={ swapCullingScale }>
 					<Container zIndex={ 0 }>

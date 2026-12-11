@@ -45,7 +45,8 @@ import { Container } from '../baseComponents/container.ts';
 import { Graphics } from '../baseComponents/graphics.ts';
 import { PixiViewportRef, PixiViewportSetupCallback, type PixiViewportProps } from '../baseComponents/pixiViewport.tsx';
 import { HitscanContainerProvider } from '../common/hitscan/hitscanContainer.tsx';
-import { usePlayerVisionFilters, usePlayerVisionFiltersFactory } from '../common/visionFilters.tsx';
+import { BlindfoldRoomCharacterLayer, BlindfoldVisionOverlay } from '../common/blindfoldVisionOverlay.tsx';
+import { usePlayerRoomVision, usePlayerVisionFiltersFactory } from '../common/visionFilters.tsx';
 import { GraphicsBackground } from '../graphicsBackground.tsx';
 import { GraphicsScene, GraphicsSceneProps } from '../graphicsScene.tsx';
 import { UseTextureGetterOverride } from '../useTexture.ts';
@@ -122,8 +123,12 @@ export function RoomGraphicsInteractive({
 	}, [room, info, debugConfig]);
 
 	const projectionResolver = useRoomViewProjection(roomBackground);
-	const playerVisionFilters = usePlayerVisionFiltersFactory(false);
-	const playerSelfVisionFilters = usePlayerVisionFiltersFactory(true);
+	const { settings: radialSettings, scope: visionScope, fadeFrame, makeRadialFilter } = usePlayerRoomVision(
+		roomBackground.imageSize[0], roomBackground.imageSize[1],
+	);
+	const playerVisionFilters = usePlayerVisionFiltersFactory(false, { includeBlindnessFilter: radialSettings == null, makeRadialFilter });
+	const playerSelfVisionFilters = usePlayerVisionFiltersFactory(true, { includeBlindnessFilter: false });
+	const backgroundFilters = useMemo(playerVisionFilters, [playerVisionFilters]);
 
 	const borderDraw = useCallback((g: PIXI.GraphicsContext) => {
 		g
@@ -189,7 +194,7 @@ export function RoomGraphicsInteractive({
 			>
 				<GraphicsBackground
 					background={ roomBackground }
-					backgroundFilters={ usePlayerVisionFilters(false) }
+					backgroundFilters={ backgroundFilters }
 				/>
 				{
 					!debugConfig?.roomScalingHelper ? null : (
@@ -210,7 +215,7 @@ export function RoomGraphicsInteractive({
 						projectionResolver={ projectionResolver }
 					/>
 				)) }
-				<Container sortableChildren>
+				<BlindfoldRoomCharacterLayer scope={ visionScope } makeRadialFilter={ makeRadialFilter }>
 					{ useMemo((): readonly ReactElement[] => {
 						return room.items.map((item) => {
 							if (item.isType('roomDevice') && item.isDeployed()) {
@@ -265,7 +270,7 @@ export function RoomGraphicsInteractive({
 							/>
 						);
 					}) }
-				</Container>
+				</BlindfoldRoomCharacterLayer>
 				<Container>
 					{ (() => {
 						if (roomSceneMode.mode === 'normal') {
@@ -323,6 +328,14 @@ export function RoomGraphicsInteractive({
 						AssertNever(roomSceneMode);
 					})() }
 				</Container>
+				{ radialSettings != null ? (
+					<BlindfoldVisionOverlay
+						settings={ radialSettings }
+						scope={ visionScope }
+						frameRef={ fadeFrame }
+						frameOnly={ makeRadialFilter != null }
+					/>
+				) : null }
 			</HitscanContainerProvider>
 		</Container>
 	);

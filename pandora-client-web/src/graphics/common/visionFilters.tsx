@@ -16,8 +16,16 @@ import { useAccountSettings } from '../../services/accountLogic/accountManagerHo
 import { useActionSpaceContext } from '../../services/gameLogic/gameStateHooks.ts';
 import { CharacterTemporaryHiding } from '../../ui/screens/room/roomState.ts';
 import { RoomRadialFadeFilterContext, useBlindfoldVisionAnchorScope } from './blindfoldVisionOverlay.tsx';
-import { BlindfoldRadialFadeFilter } from './blindfoldVisionFilter.ts';
-import { BuildBlindRadialVisionSettings, MAX_BLINDNESS_LEVEL } from './visionEffectConfig.ts';
+import { BlindfoldRadialFadeFilter, CreateGrayWorldFilter } from './blindfoldVisionFilter.ts';
+import { BuildBlindRadialVisionSettings, BuildRadialVisionLevelSettings, MAX_BLINDNESS_LEVEL, type RadialBlindnessLevel } from './visionEffectConfig.ts';
+
+export const RoomBlindnessPreviewContext = createContext<{
+	blindness: number;
+	radial?: RadialBlindnessLevel;
+	keepAvatarVisible: boolean;
+	blur: number;
+	grayWorld: number;
+} | null>(null);
 
 export type VisionFilterBypass = null | 'no-ghost' | 'bypass';
 const VisionFilterBypassContext = createContext<VisionFilterBypass>(null);
@@ -39,15 +47,18 @@ export function usePlayerVisionFiltersFactory(targetIsPlayer: boolean, options?:
 	const { player, globalState } = usePlayerState();
 	const spaceContext = useActionSpaceContext();
 	const restrictionManager = useCharacterRestrictionManager(player, globalState, spaceContext);
+	const preview = useContext(RoomBlindnessPreviewContext);
 	const inheritedRadialFilter = useContext(RoomRadialFadeFilterContext);
 	const makeRadialFilter = options?.makeRadialFilter ?? inheritedRadialFilter;
-	const blindness = restrictionManager.getBlindness();
-	const blurines = clamp(restrictionManager.getEffects().blurVision, 0, 16);
+	const blindness = preview?.blindness ?? restrictionManager.getBlindness();
+	const blurines = clamp(preview?.blur ?? restrictionManager.getEffects().blurVision, 0, 16);
+	const grayWorld = preview?.grayWorld ?? 0;
+	const keepAvatarVisible = preview?.keepAvatarVisible ?? true;
 	const bypass = useContext(VisionFilterBypassContext);
-	const includeBlindnessFilter = makeRadialFilter == null && (options?.includeBlindnessFilter ?? true);
+	const includeBlindnessFilter = preview != null || (makeRadialFilter == null && (options?.includeBlindnessFilter ?? true));
 
 	return useCallback((): PIXI.Filter[] => {
-		if (targetIsPlayer || bypass === 'bypass')
+		if ((targetIsPlayer && keepAvatarVisible) || bypass === 'bypass')
 			return [];
 		const filters: PIXI.Filter[] = [];
 
@@ -68,11 +79,14 @@ export function usePlayerVisionFiltersFactory(targetIsPlayer: boolean, options?:
 			filters.push(filter);
 		}
 
+		const grayWorldFilter = CreateGrayWorldFilter(grayWorld);
+		if (grayWorldFilter != null)
+			filters.push(grayWorldFilter);
 		if (makeRadialFilter != null)
 			filters.push(makeRadialFilter());
 
 		return filters;
-	}, [blindness, blurines, includeBlindnessFilter, makeRadialFilter, targetIsPlayer, bypass]);
+	}, [blindness, blurines, grayWorld, includeBlindnessFilter, keepAvatarVisible, makeRadialFilter, targetIsPlayer, bypass]);
 }
 
 export function usePlayerVisionFilters(targetIsPlayer: boolean, options?: PlayerVisionFiltersOptions): readonly PIXI.Filter[] {
@@ -87,20 +101,24 @@ export function usePlayerRoomVision(frameWidth: number, frameHeight: number) {
 	const blindness = restrictionManager.getBlindness();
 	const blindVisionProfile = restrictionManager.getProperties().vision.blind?.profile;
 	const bypass = useContext(VisionFilterBypassContext);
+	const preview = useContext(RoomBlindnessPreviewContext);
 
 	const settings = useMemo(() => {
 		if (bypass === 'bypass')
 			return undefined;
-		return BuildBlindRadialVisionSettings(blindness, frameWidth, frameHeight, blindVisionProfile);
-	}, [blindness, blindVisionProfile, bypass, frameWidth, frameHeight]);
+		if (preview == null)
+			return BuildBlindRadialVisionSettings(blindness, frameWidth, frameHeight, blindVisionProfile);
+		return preview.radial == null ? undefined : BuildRadialVisionLevelSettings(preview.radial, frameWidth, frameHeight);
+	}, [blindness, blindVisionProfile, bypass, frameWidth, frameHeight, preview]);
 	const scope = useBlindfoldVisionAnchorScope(player.id, settings != null);
 	const fadeFrame = useRef<PIXI.Sprite>(null);
+	const keepAvatarVisible = preview?.keepAvatarVisible ?? true;
 	const makeRadialFilter = useMemo(() => {
 		// Filter the original draw layers so foreground objects still occlude the viewer.
-		return settings != null
+		return keepAvatarVisible && settings != null
 			? () => new BlindfoldRadialFadeFilter(settings, fadeFrame, scope?.anchors, true)
 			: null;
-	}, [settings, scope]);
+	}, [keepAvatarVisible, settings, scope]);
 	return { settings, scope, fadeFrame, makeRadialFilter };
 }
 

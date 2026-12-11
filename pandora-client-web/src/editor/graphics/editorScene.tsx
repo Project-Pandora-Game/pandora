@@ -80,7 +80,9 @@ export function EditorScene({
 			.rect(0, 0, CharacterSize.WIDTH, CharacterSize.HEIGHT)
 			.fill({ color: backgroundColor, alpha: 1 });
 	}, [backgroundColor]);
-	const { blindness, blur, grayWorld } = visionEffectSettings;
+	const { comparison, blur, grayWorld } = visionEffectSettings;
+	const blindness = comparison.mode === 'manual' ? visionEffectSettings.blindness :
+		comparison.mode === 'classic' ? comparison.level : 0;
 	const previewFilters = useMemo(() => (
 		previewVisionEffects ? BuildPreviewVisionFilters(blindness, blur, grayWorld) : undefined
 	), [previewVisionEffects, blindness, blur, grayWorld]);
@@ -89,22 +91,25 @@ export function EditorScene({
 		if (!previewVisionEffects)
 			return undefined;
 
-		const { radiusEnabled, radiusAlpha, radiusColor, circleRadius, fadePercent } = visionEffectSettings;
-		if (!radiusEnabled || radiusAlpha <= 0)
+		const { comparison: { mode, level, levels }, radiusEnabled, radiusAlpha, radiusColor, circleRadius, fadePercent } = visionEffectSettings;
+		const radial = mode === 'radial' ? levels[level] :
+			mode === 'manual' && radiusEnabled ? { diameter: circleRadius * 2, fadePercent, opacity: radiusAlpha } : undefined;
+		if (radial == null || radial.opacity <= 0)
 			return undefined;
 
+		const radius = radial.diameter / 2;
 		return {
 			frameWidth: CharacterSize.WIDTH,
 			frameHeight: CharacterSize.HEIGHT,
 			centerX: CHARACTER_HEAD_CENTER.x,
 			centerY: CHARACTER_HEAD_CENTER.y,
-			startRadius: circleRadius * (1 - fadePercent / 100),
-			endRadius: circleRadius,
-			color: HexColorToRgb(radiusColor),
-			colorAlpha: clamp(radiusAlpha, 0, 1),
+			startRadius: radius * (1 - radial.fadePercent / 100),
+			endRadius: radius,
+			color: mode === 'manual' ? HexColorToRgb(radiusColor) : [0, 0, 0],
+			colorAlpha: clamp(radial.opacity, 0, 1),
 		};
 	}, [previewVisionEffects, visionEffectSettings]);
-	const visionAnchor = useBlindfoldVisionAnchorScope(character.id, radialSettings != null);
+	const visionAnchor = useBlindfoldVisionAnchorScope(character.id, previewVisionEffects && (comparison.mode !== 'manual' || radialSettings != null));
 	const radialOverlay = radialSettings != null ? (
 		<BlindfoldVisionOverlay settings={ radialSettings } scope={ visionAnchor } />
 	) : null;

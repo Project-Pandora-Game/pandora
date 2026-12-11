@@ -46,7 +46,7 @@ import { Graphics } from '../baseComponents/graphics.ts';
 import { PixiViewportRef, PixiViewportSetupCallback, type PixiViewportProps } from '../baseComponents/pixiViewport.tsx';
 import { HitscanContainerProvider } from '../common/hitscan/hitscanContainer.tsx';
 import { BlindfoldRoomCharacterLayer, BlindfoldVisionOverlay } from '../common/blindfoldVisionOverlay.tsx';
-import { usePlayerRoomVision, usePlayerVisionFiltersFactory } from '../common/visionFilters.tsx';
+import { RoomBlindnessPreviewContext, usePlayerRoomVision, usePlayerVisionFiltersFactory } from '../common/visionFilters.tsx';
 import { GraphicsBackground } from '../graphicsBackground.tsx';
 import { GraphicsScene, GraphicsSceneProps } from '../graphicsScene.tsx';
 import { UseTextureGetterOverride } from '../useTexture.ts';
@@ -445,7 +445,7 @@ export function RoomSceneInteractive({ className }: {
 		viewportConfig,
 		viewportRef,
 		viewportOnMove,
-		forwardContexts: [serviceManagerContext, UseTextureGetterOverride, RoomScreenContext, wardrobeActionContext, permissionCheckContext],
+		forwardContexts: [serviceManagerContext, UseTextureGetterOverride, RoomScreenContext, wardrobeActionContext, permissionCheckContext, RoomBlindnessPreviewContext],
 		worldWidth: roomBackgroundWidth,
 		worldHeight: roomBackgroundHeight,
 		backgroundColor: Number.parseInt(THEME_NORMAL_BACKGROUND.substring(1, 7), 16),

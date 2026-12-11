@@ -1,5 +1,5 @@
 import { AssertNotNullable } from 'pandora-common';
-import { Suspense, useEffect, type ReactElement } from 'react';
+import { Suspense, useEffect, useMemo, type ReactElement } from 'react';
 import { MemoryRouter, Navigate, Route, Routes, UNSAFE_LocationContext, useLocation } from 'react-router';
 import * as z from 'zod';
 import closeIcon from '../../assets/icons/cross.svg';
@@ -13,6 +13,8 @@ import { LocalErrorBoundary } from '../../components/error/localErrorBoundary.ts
 import { Header } from '../../components/header/Header.tsx';
 import { WardrobeRouter } from '../../components/wardrobe/wardrobe.tsx';
 import Wiki from '../../components/wiki/wiki.tsx';
+import { RoomBlindnessPreviewContext } from '../../graphics/common/visionFilters.tsx';
+import { useObservable } from '../../observable.ts';
 import { useNavigatePandora } from '../../routing/navigate.ts';
 import { useGameStateOptional } from '../../services/gameLogic/gameStateHooks.ts';
 import { useGameLogicServiceManager } from '../../services/serviceProvider.tsx';
@@ -20,6 +22,7 @@ import { ChatInputContextProvider } from '../../ui/components/chat/chatInput.tsx
 import { RoomScreen } from '../../ui/screens/room/room.tsx';
 import { RoomItemDialogsProvider } from '../../ui/screens/room/roomItemDialog.tsx';
 import { SettingsScreen } from '../../ui/screens/settings/settings.tsx';
+import { useEditor } from '../editorContextProvider.tsx';
 import { useEditorTabContext } from '../editorUiContex.tsx';
 import './pandoraEditorInstance.scss';
 
@@ -136,10 +139,24 @@ function EditorGameStateContextProvider(): null {
 }
 
 function PandoraEditorInstanceRoutes(): ReactElement {
+	const editor = useEditor();
+	const { comparison: { mode, level, levels }, keepAvatarVisible, blur, grayWorld } = useObservable(editor.visionEffectSettings);
+	const preview = useMemo(() => mode === 'manual' ? null : {
+		blindness: mode === 'classic' ? level : 0,
+		radial: mode === 'radial' ? levels[level] : undefined,
+		keepAvatarVisible,
+		blur,
+		grayWorld,
+	}, [mode, level, levels, keepAvatarVisible, blur, grayWorld]);
+
 	return (
 		<Routes>
 			<Route path='/settings/*' element={ <SettingsScreen /> } />
-			<Route path='/room' element={ <RoomScreen /> } />
+			<Route path='/room' element={
+				<RoomBlindnessPreviewContext.Provider value={ preview }>
+					<RoomScreen />
+				</RoomBlindnessPreviewContext.Provider>
+			} />
 			<Route path='/wardrobe/*' element={ <WardrobeRouter /> } />
 
 			<Route path='/wiki/*' element={

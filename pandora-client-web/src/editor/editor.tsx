@@ -31,6 +31,7 @@ import { type EditorAssetGraphicsRoomDeviceLayer } from './assets/editorAssetGra
 import { type EditorAssetGraphicsWornLayer } from './assets/editorAssetGraphicsWornLayer.ts';
 import type { EditorAssetGraphics } from './assets/graphics/editorAssetGraphics.ts';
 import './editor.scss';
+import { EDITOR_BLINDNESS_COMPARISON_DEFAULTS, type EditorBlindnessComparison } from './editorBlindnessComparison.ts';
 import { useEditor } from './editorContextProvider.tsx';
 import { EDITOR_CHARACTER_ID, EditorCharacter } from './graphics/character/appearanceEditor.ts';
 import type { PointTemplateEditor } from './graphics/pointTemplateEditor.tsx';
@@ -41,6 +42,7 @@ export const EDITOR_ALPHAS = [1, 0.6, 0];
 export const EDITOR_ALPHA_ICONS = ['■', '⬕', '⬚'];
 
 export type EditorVisionEffectSettings = {
+	comparison: EditorBlindnessComparison;
 	keepAvatarVisible: boolean;
 	blindness: number;
 	blur: number;
@@ -53,6 +55,7 @@ export type EditorVisionEffectSettings = {
 };
 
 export const EDITOR_VISION_EFFECT_DEFAULTS: Readonly<EditorVisionEffectSettings> = {
+	comparison: EDITOR_BLINDNESS_COMPARISON_DEFAULTS,
 	keepAvatarVisible: false,
 	blindness: 0,
 	blur: 0,

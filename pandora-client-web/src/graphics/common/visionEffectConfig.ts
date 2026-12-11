@@ -13,6 +13,21 @@ export type RadialBlindnessLevel = {
 	readonly opacity: number;
 };
 
+// Array index is the blindness level. The Asset Editor can export a replacement.
+export const BASE_BLIND_RADIAL_VISION_LEVELS = [
+	{ diameter: 3000, fadePercent: 50, opacity: 0 }, // 0
+	{ diameter: 2700, fadePercent: 50, opacity: 0.2 }, // 1
+	{ diameter: 2400, fadePercent: 50, opacity: 0.4 }, // 2
+	{ diameter: 2100, fadePercent: 50, opacity: 0.6 }, // 3
+	{ diameter: 1800, fadePercent: 50, opacity: 0.8 }, // 4
+	{ diameter: 1500, fadePercent: 50, opacity: 1 }, // 5
+	{ diameter: 1200, fadePercent: 50, opacity: 1 }, // 6
+	{ diameter: 900, fadePercent: 50, opacity: 1 }, // 7
+	{ diameter: 600, fadePercent: 50, opacity: 1 }, // 8
+	{ diameter: 300, fadePercent: 50, opacity: 1 }, // 9
+	{ diameter: 92, fadePercent: 50, opacity: 1 }, // 10
+] as const satisfies readonly RadialBlindnessLevel[] & { length: 11; };
+
 export type BlindRadialVisionConfig = {
 	readonly fullBlindnessAt: number;
 	readonly referenceWidth: number;
@@ -82,6 +97,28 @@ function Lerp(start: number, end: number, amount: number): number {
 
 function IsValidVisionFrame(width: number, height: number): boolean {
 	return Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0;
+}
+
+export function BuildRadialVisionLevelSettings(
+	level: RadialBlindnessLevel,
+	frameWidth: number,
+	frameHeight: number,
+): BlindfoldRadialFadeOptions | undefined {
+	if (!IsValidVisionFrame(frameWidth, frameHeight) || level.opacity <= 0)
+		return undefined;
+
+	const scale = Math.max(frameWidth / CharacterSize.WIDTH, frameHeight / CharacterSize.HEIGHT);
+	const radius = level.diameter / 2 * scale;
+	return {
+		frameWidth,
+		frameHeight,
+		centerX: frameWidth / 2,
+		centerY: frameHeight / 2,
+		startRadius: radius * (1 - level.fadePercent / 100),
+		endRadius: radius,
+		color: [0, 0, 0],
+		colorAlpha: level.opacity,
+	};
 }
 
 export function BuildConfiguredBlindRadialVisionSettings(

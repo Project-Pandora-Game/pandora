@@ -29,7 +29,7 @@ const TABS = [
 	['Asset Info', 'editor-ui', AssetInfoUI],
 	['Setup', 'editor-scene', EditorSetupScene],
 	['Preview', 'editor-scene', EditorResultScene],
-	['Pandora', 'editor-ui', PandoraInnerInstanceDriver],
+	['Pandora', 'editor-ui editor-pandora', PandoraInnerInstanceDriver],
 ] as const;
 
 export type EditorTabName = (typeof TABS)[number][0];

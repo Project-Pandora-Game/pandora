@@ -4,7 +4,7 @@ import closeIcon from '../../assets/icons/cross.svg';
 import type { ChildrenProps } from '../../common/reactTypes.ts';
 import { CharacterRestrictionOverrideDialogContext } from '../../components/characterRestrictionOverride/characterRestrictionOverride.tsx';
 import { Button, IconButton } from '../../components/common/button/button.tsx';
-import { Column } from '../../components/common/container/container.tsx';
+import { Column, Row } from '../../components/common/container/container.tsx';
 import { ModalDialog } from '../../components/dialog/dialog.tsx';
 import { LocalErrorBoundary } from '../../components/error/localErrorBoundary.tsx';
 import { Header } from '../../components/header/Header.tsx';
@@ -19,8 +19,19 @@ import { RoomItemDialogsProvider } from '../../ui/screens/room/roomItemDialog.ts
 import { SettingsScreen } from '../../ui/screens/settings/settings.tsx';
 import './pandoraEditorInstance.scss';
 
+type PandoraOpenMode = 'closed' | 'docked' | 'full-window';
+
 export function PandoraInnerInstanceDriver(): ReactElement {
-	const [open, setOpen] = useState(false);
+	const [mode, setMode] = useState<PandoraOpenMode>('closed');
+
+	if (mode !== 'closed') {
+		const instance = <PandoraEditorInstance close={ () => setMode('closed') } />;
+		return mode === 'docked' ? instance : (
+			<ModalDialog position='max-size' priority={ -1 } contentOverflow='clip'>
+				{ instance }
+			</ModalDialog>
+		);
+	}
 
 	return (
 		<div className='editor-setupui'>
@@ -29,18 +40,10 @@ export function PandoraInnerInstanceDriver(): ReactElement {
 			<div className='warning-box'>
 				This feature is highly experimental. Do not expect everything to work smoothly.
 			</div>
-			<Button onClick={ () => {
-				setOpen(true);
-			} }>
-				Open Pandora
-			</Button>
-			{ open ? (
-				<PandoraEditorInstance
-					close={ () => {
-						setOpen(false);
-					} }
-				/>
-			) : null }
+			<Row gap='small' wrap>
+				<Button onClick={ () => setMode('docked') }>Open docked</Button>
+				<Button onClick={ () => setMode('full-window') }>Open full window</Button>
+			</Row>
 		</div>
 	);
 }
@@ -50,29 +53,20 @@ export function PandoraEditorInstance({ close }: {
 	close: () => void;
 }): ReactElement {
 	return (
-		<ModalDialog priority={ -1 } className='PandoraEditorInstance' contentOverflow='clip'>
-			<IconButton
-				className='PandoraEditorInstanceCloseButton'
-				src={ closeIcon }
-				alt='Close'
-				onClick={ close }
-				slim
-			/>
+		<div className='PandoraEditorInstance'>
 			<LocalErrorBoundary>
 				{ /* eslint-disable-next-line @stylistic/jsx-pascal-case */ }
 				<UNSAFE_LocationContext.Provider value={ null! }>
 					<MemoryRouter basename='/'>
-						<Column className='fill' gap='none'>
-							<PandoraEditorInstanceRoot />
-						</Column>
+						<PandoraEditorInstanceRoot close={ close } />
 					</MemoryRouter>
 				</UNSAFE_LocationContext.Provider>
 			</LocalErrorBoundary>
-		</ModalDialog>
+		</div>
 	);
 }
 
-function PandoraEditorInstanceRoot(): ReactElement | null {
+function PandoraEditorInstanceRoot({ close }: { close: () => void; }): ReactElement | null {
 	const location = useLocation();
 	const gameLogic = useGameLogicServiceManager();
 
@@ -81,18 +75,19 @@ function PandoraEditorInstanceRoot(): ReactElement | null {
 
 	return (
 		<>
-			<div className='PandoraEditorInstanceLocation'>{ location.pathname }{ location.search }{ location.hash }</div>
-			<div className='flex-1'>
-				<div className='PandoraEditorInstanceRoot'>
-					<PandoraEditorInstanceContextProvider>
-						<Header />
-						<div className='main-container'>
-							<div className='main'>
-								<PandoraEditorInstanceRoutes />
-							</div>
+			<div className='PandoraEditorInstanceToolbar'>
+				<div className='PandoraEditorInstanceLocation'>{ location.pathname }{ location.search }{ location.hash }</div>
+				<IconButton src={ closeIcon } alt='Close simulated Pandora' onClick={ close } slim />
+			</div>
+			<div className='PandoraEditorInstanceRoot'>
+				<PandoraEditorInstanceContextProvider>
+					<Header />
+					<div className='main-container'>
+						<div className='main'>
+							<PandoraEditorInstanceRoutes />
 						</div>
-					</PandoraEditorInstanceContextProvider>
-				</div>
+					</div>
+				</PandoraEditorInstanceContextProvider>
 			</div>
 		</>
 	);

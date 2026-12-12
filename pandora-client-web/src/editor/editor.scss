@@ -3,19 +3,19 @@
 .editor {
 	display: flex;
 	flex-flow: row;
-	gap: 2px;
 	background: common.$theme-editor-background;
 	height: 100%;
 	align-items: stretch;
-	overflow: hidden;
+	overflow: auto hidden;
 
 	@include common.forcedColors {
 		background: common.$forcedColors-separator;
 	}
 
-	>div {
+	> .editor-pane {
 		display: flex;
 		flex-direction: column;
+		min-width: 12em;
 		overflow: hidden;
 		background: common.$theme-editor-pane-background;
 		color: common.$theme-editor-pane-text;
@@ -27,13 +27,16 @@
 
 		&.editor-ui {
 			flex: 1;
-			min-width: 20em;
 			overflow-y: auto;
 			textarea {
 				resize: none;
 				width: 100%;
 				height: 80%;
 			}
+		}
+
+		&.editor-pandora {
+			flex: 3;
 		}
 
 		&.editor-scene {
@@ -88,6 +91,17 @@
 					}
 				}
 			}
+		}
+	}
+
+	> .editor-pane-divider {
+		flex: 0 0 8px;
+		cursor: col-resize;
+		touch-action: none;
+		user-select: none;
+
+		&:hover, &:focus-visible, &:active {
+			background: common.$theme-separator;
 		}
 	}
 

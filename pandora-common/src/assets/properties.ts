@@ -4,6 +4,34 @@ import { AppearanceLimitTree, type ReadonlyAppearanceLimitTree } from './appeara
 import type { AssetDefinitionExtraArgs, AssetDefinitionPoseLimits } from './definitions.ts';
 import { EFFECTS_DEFAULT, EffectsDefinition, MergeEffects } from './effects.ts';
 
+export const BLIND_VISION_PROFILE_NAMES = [
+	'base',
+	'soft',
+	'narrow',
+	'covered',
+] as const;
+export type BlindVisionProfileName = typeof BLIND_VISION_PROFILE_NAMES[number];
+
+export interface AssetVisionProperties {
+	/**
+	 * Visual tuning for assets that apply blindness.
+	 * Does not change the blindness strength; use `effects.blind` for that.
+	 */
+	blind?: {
+		/**
+		 * Named visual profile used by the client renderer.
+		 * @default 'base'
+		 */
+		profile?: BlindVisionProfileName;
+
+		/**
+		 * Higher priority wins when multiple worn items configure blind vision.
+		 * @default 0
+		 */
+		priority?: number;
+	};
+}
+
 export interface AssetProperties<A extends AssetDefinitionExtraArgs = AssetDefinitionExtraArgs> {
 
 	/** Configuration of how the asset limits pose */
@@ -11,6 +39,9 @@ export interface AssetProperties<A extends AssetDefinitionExtraArgs = AssetDefin
 
 	/** The effects this item applies when worn */
 	effects?: Partial<EffectsDefinition>;
+
+	/** Visual configuration for effects this item applies when worn */
+	vision?: AssetVisionProperties;
 
 	/** Collection of interactions based on attributes */
 	attributes?: {
@@ -122,6 +153,7 @@ export interface AssetProperties<A extends AssetDefinitionExtraArgs = AssetDefin
 export interface AssetPropertiesResult {
 	readonly limits: ReadonlyAppearanceLimitTree;
 	readonly effects: Immutable<EffectsDefinition>;
+	readonly vision: Immutable<AssetVisionProperties>;
 	readonly attributes: ReadonlySet<string>;
 	readonly attributesHides: ReadonlySet<string>;
 	readonly attributesCovers: ReadonlySet<string>;
@@ -130,6 +162,7 @@ export interface AssetPropertiesResult {
 export interface AssetPropertiesIntermediateResult extends AssetPropertiesResult {
 	limits: AppearanceLimitTree;
 	effects: EffectsDefinition;
+	vision: AssetVisionProperties;
 	attributes: Set<string>;
 	attributesHides: Set<string>;
 	attributesCovers: Set<string>;
@@ -139,10 +172,25 @@ export function CreateAssetPropertiesResult(): AssetPropertiesIntermediateResult
 	return {
 		limits: new AppearanceLimitTree(),
 		effects: EFFECTS_DEFAULT,
+		vision: {},
 		attributes: new Set(),
 		attributesHides: new Set(),
 		attributesCovers: new Set(),
 	};
+}
+
+function MergeVisionProperties(base: Immutable<AssetVisionProperties>, add: Immutable<AssetVisionProperties> | undefined): AssetVisionProperties {
+	if (!add?.blind)
+		return base;
+
+	if (!base.blind || ((add.blind.priority ?? 0) >= (base.blind.priority ?? 0))) {
+		return {
+			...base,
+			blind: add.blind,
+		};
+	}
+
+	return base;
 }
 
 export function MergeAssetProperties<T extends AssetPropertiesIntermediateResult>(base: T, properties: Immutable<AssetProperties>): T {
@@ -154,6 +202,7 @@ export function MergeAssetProperties<T extends AssetPropertiesIntermediateResult
 		base.limits.merge(properties.poseLimits);
 	}
 	base.effects = MergeEffects(base.effects, properties.effects);
+	base.vision = MergeVisionProperties(base.vision, properties.vision);
 	properties.attributes?.provides?.forEach((a) => base.attributes.add(a));
 	properties.attributes?.hides?.forEach((a) => base.attributesHides.add(a));
 	properties.attributes?.covers?.forEach((a) => base.attributesCovers.add(a));

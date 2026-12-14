@@ -177,8 +177,8 @@ importers:
   .:
     dependencies:
       js-yaml:
-        specifier: 5.5.0
-        version: 5.5.0
+        specifier: 5.5.1
+        version: 5.5.1
     devDependencies:
       '@eslint/js':
         specifier: 9.39.5
@@ -187,8 +187,8 @@ importers:
         specifier: 30.5.2
         version: 30.5.2(supports-color@8.1.1)
       '@stylistic/eslint-plugin':
-        specifier: 6.0.1
-        version: 6.0.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))
+        specifier: 6.0.2
+        version: 6.0.2(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))
       cross-env:
         specifier: 10.1.0
         version: 10.1.0
@@ -348,8 +348,8 @@ importers:
         specifier: 2.3.0
         version: 2.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-rnd:
-        specifier: 10.5.3
-        version: 10.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 10.5.6
+        version: 10.5.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-router:
         specifier: 8.5.3
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -427,8 +427,8 @@ importers:
         specifier: 6.2.0
         version: 6.2.0(webpack@5.113.0)
       fork-ts-checker-webpack-plugin:
-        specifier: 9.2.3
-        version: 9.2.3(typescript@6.0.3)(webpack@5.113.0)
+        specifier: 9.2.4
+        version: 9.2.4(typescript@6.0.3)(webpack@5.113.0)
       html-webpack-plugin:
         specifier: 5.6.8
         version: 5.6.8(webpack@5.113.0)
@@ -479,7 +479,7 @@ importers:
         version: 5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack-cli@7.3.1)
       webpack-cli:
         specifier: 7.3.1
-        version: 7.3.1(js-yaml@5.5.0)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
+        version: 7.3.1(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
       webpack-dev-server:
         specifier: 6.1.0
         version: 6.1.0(supports-color@8.1.1)(webpack-cli@7.3.1)(webpack@5.113.0)
@@ -581,8 +581,8 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       nodemailer:
-        specifier: 10.6.3
-        version: 10.6.3
+        specifier: 10.6.4
+        version: 10.6.4
       pandora-common:
         specifier: workspace:*
         version: link:../pandora-common
@@ -1770,8 +1770,8 @@ packages:
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
 
-  '@stylistic/eslint-plugin@6.0.1':
-    resolution: {integrity: sha512-7nyi2RmGIuzBYGq5C8cFaoQsh+COfo6oHMWCygzg2iaqJJ4RDThaKCMYRkkOUAQWv80R7sbBbpuKZfulH7bFcw==}
+  '@stylistic/eslint-plugin@6.0.2':
+    resolution: {integrity: sha512-aIftn55DTbdoUYDj6KnwGJ/CHzgK0eH7lPuNdsh9Fms7wz8s22eTRgQiZUwi8sz/DR8nDAeUh3VonGZx8g/zPw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     peerDependencies:
       eslint: ^9.0.0 || ^10.0.0
@@ -3395,8 +3395,8 @@ packages:
     resolution: {integrity: sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==}
     engines: {node: '>=14'}
 
-  fork-ts-checker-webpack-plugin@9.2.3:
-    resolution: {integrity: sha512-MPG77ZesIa1w/Y4860V8zNYWKafNp6zygsa8JlBL1t/pLKSwSWYOi03Ltn9erPL6A+bSjVRijEnQL3lIFFvucA==}
+  fork-ts-checker-webpack-plugin@9.2.4:
+    resolution: {integrity: sha512-bhq4V95gba9DHj+3MFjBz9FB/Ifv2ATugVz0UH69rbEMXOspO521leyuA7lUNNaCv6ZIaZJBX7kKywiLKsFutw==}
     engines: {node: '>=14.21.3'}
     peerDependencies:
       typescript: '>3.6.0'
@@ -4135,8 +4135,8 @@ packages:
     resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
     hasBin: true
 
-  js-yaml@5.5.0:
-    resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
+  js-yaml@5.5.1:
+    resolution: {integrity: sha512-yGfcrUmqLe9gF2XWYmoS05HHltnn8w+OW/F7EYBUXXTnqTRjOcliEcSQ/K4joI5ioKhwkAemxHAnxMNuwT5JLg==}
     hasBin: true
 
   jsdom@26.1.0:
@@ -4605,6 +4605,10 @@ packages:
     resolution: {integrity: sha512-Dv3Q5hYfKOhVzrs6NeJDJm29wurE9pgoVLu7u/o7yvyRQxh1TFTVMPmBtgAZA7SS3SP2nC3RcwMf7vgxlyc21g==}
     engines: {node: '>=20.0.0'}
 
+  nodemailer@10.6.4:
+    resolution: {integrity: sha512-uyC6SAynzDI8ANWhtOHb0crABGYgcCGXDLaavYYIH/NqL8upzRfAL/SW8LXPPx93JVFAqKMV6TFTPTc1HfRvxQ==}
+    engines: {node: '>=20.0.0'}
+
   nodemon@3.1.14:
     resolution: {integrity: sha512-jakjZi93UtB3jHMWsXL68FXSAosbLfY0In5gtKq3niLSkrWznrVBzXFNOEMJUfc9+Ke7SHWoAZsiMkNP3vq6Jw==}
     engines: {node: '>=10'}
@@ -4969,8 +4973,8 @@ packages:
     resolution: {integrity: sha512-y3bGgqKj3QBdxLbLkomlohkvsA8gdAiUQlSBJnBhfn+BPxg4bc62d8TcBW15wavDfgexCgccckhcZvywyQYPOw==}
     hasBin: true
 
-  re-resizable@6.11.2:
-    resolution: {integrity: sha512-2xI2P3OHs5qw7K0Ud1aLILK6MQxW50TcO+DetD9eIV58j84TqYeHoZcL9H4GXFXXIh7afhH8mv5iUCXII7OW7A==}
+  re-resizable@6.11.3:
+    resolution: {integrity: sha512-d+qk4HArT379/lWe7jll6szNISobvEDlQ+ktQAFoZuaQaequDSyDY8LPZ/OS4/rAk0Mki19zBAUlObeo8vJJXQ==}
     peerDependencies:
       react: ^16.13.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.13.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -4979,12 +4983,6 @@ packages:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
       react: ^19.3.1
-
-  react-draggable@4.7.2:
-    resolution: {integrity: sha512-pmqDx72EqhMGoJe/x42ZO2wJ9TIz7qJ5OPnFu6lVWWznEuJumlSjR+J0V4tNyDFhUo6dVvv56FeiTqN+arTgnw==}
-    peerDependencies:
-      react: '>= 16.3.0'
-      react-dom: '>= 16.3.0'
 
   react-hook-form@7.92.0:
     resolution: {integrity: sha512-O5ILyY5fYHN7N13Pfxpe55KboyNFsJdM03BHpshQkClJd8raugiAUGY7VjifITrfhVxyx81ko25azXCoayhf1w==}
@@ -5030,11 +5028,11 @@ packages:
       react: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  react-rnd@10.5.3:
-    resolution: {integrity: sha512-s/sIT3pGZnQ+57egijkTp9mizjIWrJz68Pq6yd+F/wniFY3IriML18dUXnQe/HP9uMiJ+9MAp44hljG99fZu6Q==}
+  react-rnd@10.5.6:
+    resolution: {integrity: sha512-aaAtRckncyNgRjW+nEANmJOk7TXwq9l/A/nMzdksbco9bDGDFTr9lsrBOdkxOF2Cq2xX43SarK0bS0g3zco+lA==}
     peerDependencies:
-      react: '>=16.3.0'
-      react-dom: '>=16.3.0'
+      react: '>=16.14.0'
+      react-dom: '>=16.14.0'
 
   react-router@8.5.3:
     resolution: {integrity: sha512-oPYDMFH4CFeJ8n2dKvKHPAByYQhEikuvUf6OruNMuxgrq2hvZn7jz0cO/IdFW//EH1a/Vcwi84v405B2Q/gxTw==}
@@ -5790,9 +5788,6 @@ packages:
 
   tslib@1.14.1:
     resolution: {integrity: sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==}
-
-  tslib@2.6.2:
-    resolution: {integrity: sha512-AEYxH93jGFPn/a2iVAwW87VuUIkR1FVUKB77NwMF7nBTDkDrrT/Hpt/IrCJ0QXhW27jTBDcf5ZY7w6RiqTMw2Q==}
 
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
@@ -7489,7 +7484,7 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@stylistic/eslint-plugin@6.0.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))':
+  '@stylistic/eslint-plugin@6.0.2(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))
       '@typescript-eslint/types': 8.73.0
@@ -9375,7 +9370,7 @@ snapshots:
       cross-spawn: 7.0.6
       signal-exit: 4.1.0
 
-  fork-ts-checker-webpack-plugin@9.2.3(typescript@6.0.3)(webpack@5.113.0):
+  fork-ts-checker-webpack-plugin@9.2.4(typescript@6.0.3)(webpack@5.113.0):
     dependencies:
       '@babel/code-frame': 7.29.7
       chalk: 4.1.2
@@ -10319,7 +10314,7 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  js-yaml@5.5.0:
+  js-yaml@5.5.1:
     dependencies:
       argparse: 3.0.4
 
@@ -10713,6 +10708,8 @@ snapshots:
   node-releases@2.0.65: {}
 
   nodemailer@10.6.3: {}
+
+  nodemailer@10.6.4: {}
 
   nodemon@3.1.14:
     dependencies:
@@ -11136,7 +11133,7 @@ snapshots:
       minimist: 1.2.8
       strip-json-comments: 2.0.1
 
-  re-resizable@6.11.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  re-resizable@6.11.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -11145,13 +11142,6 @@ snapshots:
     dependencies:
       react: 19.3.1
       scheduler: 0.28.0
-
-  react-draggable@4.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      clsx: 2.1.1
-      prop-types: 15.8.1
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
@@ -11184,13 +11174,13 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  react-rnd@10.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-rnd@10.5.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      re-resizable: 6.11.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      prop-types: 15.8.1
+      re-resizable: 6.11.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-draggable: 4.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      tslib: 2.6.2
+      tslib: 2.9.1
 
   react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -11987,8 +11977,6 @@ snapshots:
 
   tslib@1.14.1: {}
 
-  tslib@2.6.2: {}
-
   tslib@2.9.1: {}
 
   tsscmp@1.0.6: {}
@@ -12187,7 +12175,7 @@ snapshots:
 
   webidl-conversions@8.0.1: {}
 
-  webpack-cli@7.3.1(js-yaml@5.5.0)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0):
+  webpack-cli@7.3.1(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
@@ -12197,7 +12185,7 @@ snapshots:
       webpack: 5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack-cli@7.3.1)
       webpack-merge: 6.0.1
     optionalDependencies:
-      js-yaml: 5.5.0
+      js-yaml: 5.5.1
       json5: 2.2.3
       webpack-dev-server: 6.1.0(supports-color@8.1.1)(webpack-cli@7.3.1)(webpack@5.113.0)
 
@@ -12242,7 +12230,7 @@ snapshots:
       ws: 8.23.0
     optionalDependencies:
       webpack: 5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack-cli@7.3.1)
-      webpack-cli: 7.3.1(js-yaml@5.5.0)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
+      webpack-cli: 7.3.1(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -12275,7 +12263,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.1(js-yaml@5.5.0)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
+      webpack-cli: 7.3.1(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'

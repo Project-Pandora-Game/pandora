@@ -27,12 +27,12 @@
 		"pandora-cli": "pnpm --filter pandora-cli run pandora-cli"
 	},
 	"dependencies": {
-		"js-yaml": "5.5.0"
+		"js-yaml": "5.5.1"
 	},
 	"devDependencies": {
 		"@eslint/js": "9.39.5",
 		"@jest/globals": "30.5.2",
-		"@stylistic/eslint-plugin": "6.0.1",
+		"@stylistic/eslint-plugin": "6.0.2",
 		"cross-env": "10.1.0",
 		"eslint": "9.39.5",
 		"eslint-plugin-import": "2.32.0",

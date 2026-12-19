@@ -177,8 +177,8 @@ importers:
   .:
     dependencies:
       js-yaml:
-        specifier: 5.5.1
-        version: 5.5.1
+        specifier: 5.6.0
+        version: 5.6.0
     devDependencies:
       '@eslint/js':
         specifier: 9.39.5
@@ -479,7 +479,7 @@ importers:
         version: 5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3)
       webpack-cli:
         specifier: 7.3.3
-        version: 7.3.3(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
+        version: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
       webpack-dev-server:
         specifier: 6.1.0
         version: 6.1.0(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0)
@@ -4136,8 +4136,8 @@ packages:
     resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
     hasBin: true
 
-  js-yaml@5.5.1:
-    resolution: {integrity: sha512-yGfcrUmqLe9gF2XWYmoS05HHltnn8w+OW/F7EYBUXXTnqTRjOcliEcSQ/K4joI5ioKhwkAemxHAnxMNuwT5JLg==}
+  js-yaml@5.6.0:
+    resolution: {integrity: sha512-fF1WnlbTX3gxmLf3gjj8qXnXFVMA1E7UcYQeUhI+FwyvAVE5kxaGqJWBIqBVyyxItIGfo3wU3xRzBJxR6iSG1g==}
     hasBin: true
 
   jsdom@26.1.0:
@@ -10310,7 +10310,7 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  js-yaml@5.5.1:
+  js-yaml@5.6.0:
     dependencies:
       argparse: 3.0.4
 
@@ -12169,7 +12169,7 @@ snapshots:
 
   webidl-conversions@8.0.1: {}
 
-  webpack-cli@7.3.3(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0):
+  webpack-cli@7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
@@ -12179,7 +12179,7 @@ snapshots:
       webpack: 5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3)
       webpack-merge: 6.0.1
     optionalDependencies:
-      js-yaml: 5.5.1
+      js-yaml: 5.6.0
       json5: 2.2.3
       webpack-dev-server: 6.1.0(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0)
 
@@ -12224,7 +12224,7 @@ snapshots:
       ws: 8.23.0
     optionalDependencies:
       webpack: 5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3)
-      webpack-cli: 7.3.3(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
+      webpack-cli: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -12257,7 +12257,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.3(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
+      webpack-cli: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'

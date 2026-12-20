@@ -60,9 +60,9 @@
 		"@types/lodash-es": "4.17.12",
 		"@types/node": "24.19.5",
 		"@types/wtfnode": "0.10.0",
-		"discord-api-types": "0.38.62",
+		"discord-api-types": "0.38.63",
 		"nodemon": "3.1.14",
-		"rimraf": "6.1.4",
+		"rimraf": "6.1.5",
 		"tsc-watch": "7.2.1",
 		"tslib": "2.9.1",
 		"typescript": "6.0.3"

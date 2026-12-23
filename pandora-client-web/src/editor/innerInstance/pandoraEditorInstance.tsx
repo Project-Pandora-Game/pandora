@@ -1,15 +1,20 @@
-import { Suspense, useEffect, useState, type ReactElement } from 'react';
+import { AssertNotNullable } from 'pandora-common';
+import { Suspense, useEffect, useMemo, type ReactElement } from 'react';
 import { MemoryRouter, Navigate, Route, Routes, UNSAFE_LocationContext, useLocation } from 'react-router';
+import * as z from 'zod';
 import closeIcon from '../../assets/icons/cross.svg';
+import { useBrowserSessionStorage } from '../../browserStorage.ts';
 import type { ChildrenProps } from '../../common/reactTypes.ts';
 import { CharacterRestrictionOverrideDialogContext } from '../../components/characterRestrictionOverride/characterRestrictionOverride.tsx';
 import { Button, IconButton } from '../../components/common/button/button.tsx';
-import { Column } from '../../components/common/container/container.tsx';
+import { Column, Row } from '../../components/common/container/container.tsx';
 import { ModalDialog } from '../../components/dialog/dialog.tsx';
 import { LocalErrorBoundary } from '../../components/error/localErrorBoundary.tsx';
 import { Header } from '../../components/header/Header.tsx';
 import { WardrobeRouter } from '../../components/wardrobe/wardrobe.tsx';
 import Wiki from '../../components/wiki/wiki.tsx';
+import { RoomBlindnessPreviewContext } from '../../graphics/common/visionFilters.tsx';
+import { useObservable } from '../../observable.ts';
 import { useNavigatePandora } from '../../routing/navigate.ts';
 import { useGameStateOptional } from '../../services/gameLogic/gameStateHooks.ts';
 import { useGameLogicServiceManager } from '../../services/serviceProvider.tsx';
@@ -17,10 +22,28 @@ import { ChatInputContextProvider } from '../../ui/components/chat/chatInput.tsx
 import { RoomScreen } from '../../ui/screens/room/room.tsx';
 import { RoomItemDialogsProvider } from '../../ui/screens/room/roomItemDialog.tsx';
 import { SettingsScreen } from '../../ui/screens/settings/settings.tsx';
+import { useEditor } from '../editorContextProvider.tsx';
+import { useEditorTabContext } from '../editorUiContex.tsx';
 import './pandoraEditorInstance.scss';
 
+// Accept the earlier open/closed state so a running editor restores its docked instance.
+const PandoraOpenModeSchema = z.union([z.enum(['closed', 'docked', 'full-window']), z.boolean()]);
+
 export function PandoraInnerInstanceDriver(): ReactElement {
-	const [open, setOpen] = useState(false);
+	const { paneId } = useEditorTabContext();
+	AssertNotNullable(paneId);
+	const [savedMode, setMode] = useBrowserSessionStorage(`editor-pandora-open.${paneId}`, 'closed', PandoraOpenModeSchema);
+	const mode = savedMode === true ? 'docked' :
+		savedMode === false ? 'closed' : savedMode;
+
+	if (mode !== 'closed') {
+		const instance = <PandoraEditorInstance close={ () => setMode('closed') } />;
+		return mode === 'docked' ? instance : (
+			<ModalDialog position='max-size' priority={ -1 } contentOverflow='clip'>
+				{ instance }
+			</ModalDialog>
+		);
+	}
 
 	return (
 		<div className='editor-setupui'>
@@ -29,18 +52,10 @@ export function PandoraInnerInstanceDriver(): ReactElement {
 			<div className='warning-box'>
 				This feature is highly experimental. Do not expect everything to work smoothly.
 			</div>
-			<Button onClick={ () => {
-				setOpen(true);
-			} }>
-				Open Pandora
-			</Button>
-			{ open ? (
-				<PandoraEditorInstance
-					close={ () => {
-						setOpen(false);
-					} }
-				/>
-			) : null }
+			<Row gap='small' wrap>
+				<Button onClick={ () => setMode('docked') }>Open docked</Button>
+				<Button onClick={ () => setMode('full-window') }>Open full window</Button>
+			</Row>
 		</div>
 	);
 }
@@ -50,29 +65,20 @@ export function PandoraEditorInstance({ close }: {
 	close: () => void;
 }): ReactElement {
 	return (
-		<ModalDialog priority={ -1 } className='PandoraEditorInstance' contentOverflow='clip'>
-			<IconButton
-				className='PandoraEditorInstanceCloseButton'
-				src={ closeIcon }
-				alt='Close'
-				onClick={ close }
-				slim
-			/>
+		<div className='PandoraEditorInstance'>
 			<LocalErrorBoundary>
 				{ /* eslint-disable-next-line @stylistic/jsx-pascal-case */ }
 				<UNSAFE_LocationContext.Provider value={ null! }>
 					<MemoryRouter basename='/'>
-						<Column className='fill' gap='none'>
-							<PandoraEditorInstanceRoot />
-						</Column>
+						<PandoraEditorInstanceRoot close={ close } />
 					</MemoryRouter>
 				</UNSAFE_LocationContext.Provider>
 			</LocalErrorBoundary>
-		</ModalDialog>
+		</div>
 	);
 }
 
-function PandoraEditorInstanceRoot(): ReactElement | null {
+function PandoraEditorInstanceRoot({ close }: { close: () => void; }): ReactElement | null {
 	const location = useLocation();
 	const gameLogic = useGameLogicServiceManager();
 
@@ -81,18 +87,19 @@ function PandoraEditorInstanceRoot(): ReactElement | null {
 
 	return (
 		<>
-			<div className='PandoraEditorInstanceLocation'>{ location.pathname }{ location.search }{ location.hash }</div>
-			<div className='flex-1'>
-				<div className='PandoraEditorInstanceRoot'>
-					<PandoraEditorInstanceContextProvider>
-						<Header />
-						<div className='main-container'>
-							<div className='main'>
-								<PandoraEditorInstanceRoutes />
-							</div>
+			<div className='PandoraEditorInstanceToolbar'>
+				<div className='PandoraEditorInstanceLocation'>{ location.pathname }{ location.search }{ location.hash }</div>
+				<IconButton src={ closeIcon } alt='Close simulated Pandora' onClick={ close } slim />
+			</div>
+			<div className='PandoraEditorInstanceRoot'>
+				<PandoraEditorInstanceContextProvider>
+					<Header />
+					<div className='main-container'>
+						<div className='main'>
+							<PandoraEditorInstanceRoutes />
 						</div>
-					</PandoraEditorInstanceContextProvider>
-				</div>
+					</div>
+				</PandoraEditorInstanceContextProvider>
 			</div>
 		</>
 	);
@@ -132,10 +139,24 @@ function EditorGameStateContextProvider(): null {
 }
 
 function PandoraEditorInstanceRoutes(): ReactElement {
+	const editor = useEditor();
+	const { comparison: { mode, level, levels }, keepAvatarVisible, blur, grayWorld } = useObservable(editor.visionEffectSettings);
+	const preview = useMemo(() => mode === 'manual' ? null : {
+		blindness: mode === 'classic' ? level : 0,
+		radial: mode === 'radial' ? levels[level] : undefined,
+		keepAvatarVisible,
+		blur,
+		grayWorld,
+	}, [mode, level, levels, keepAvatarVisible, blur, grayWorld]);
+
 	return (
 		<Routes>
 			<Route path='/settings/*' element={ <SettingsScreen /> } />
-			<Route path='/room' element={ <RoomScreen /> } />
+			<Route path='/room' element={
+				<RoomBlindnessPreviewContext.Provider value={ preview }>
+					<RoomScreen />
+				</RoomBlindnessPreviewContext.Provider>
+			} />
 			<Route path='/wardrobe/*' element={ <WardrobeRouter /> } />
 
 			<Route path='/wiki/*' element={

@@ -11,6 +11,7 @@
 		"rewriteRelativeImportExtensions": true,
 	},
 	"include": [
-		"./playwright.config.ts"
+		"./playwright.config.ts",
+		"./playwright.vision-effects.config.ts"
 	]
 }

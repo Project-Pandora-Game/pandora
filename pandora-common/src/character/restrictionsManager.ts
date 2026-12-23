@@ -112,6 +112,13 @@ export class CharacterRestrictionsManager {
 	}
 
 	/**
+	 * Room-based blind intensity for this character (0 if the current room is not darkened)
+	 */
+	private getRoomDarkening(): number {
+		return this.appearance.gameState.space.getEffectiveRoomSettings(this.appearance.characterState.currentRoom).roomDarkening;
+	}
+
+	/**
 	 * @returns Stable result for effects
 	 */
 	@MemoizeNoArg
@@ -124,6 +131,12 @@ export class CharacterRestrictionsManager {
 			if (modifierEffect.applyCharacterEffects != null) {
 				effects = MergeEffects(effects, modifierEffect.applyCharacterEffects(effects));
 			}
+		}
+
+		// Apply room darkening (blind) for characters inside a darkened room
+		const roomDarkening = this.getRoomDarkening();
+		if (roomDarkening > 0) {
+			effects = MergeEffects(effects, { blind: roomDarkening });
 		}
 
 		return effects;

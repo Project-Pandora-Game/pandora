@@ -371,7 +371,7 @@ importers:
         version: 30.5.2(supports-color@8.1.1)
       '@pmmmwh/react-refresh-webpack-plugin':
         specifier: 0.6.3
-        version: 0.6.3(@types/webpack@5.28.5(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3))(react-refresh@0.19.0)(type-fest@5.10.0)(webpack-dev-server@6.4.0)(webpack@5.113.0)
+        version: 0.6.3(@types/webpack@5.28.5(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3))(react-refresh@0.19.0)(type-fest@5.10.0)(webpack-dev-server@6.4.1)(webpack@5.113.0)
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -479,10 +479,10 @@ importers:
         version: 5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3)
       webpack-cli:
         specifier: 7.3.3
-        version: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.4.0)(webpack@5.113.0)
+        version: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.113.0)
       webpack-dev-server:
-        specifier: 6.4.0
-        version: 6.4.0(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0)
+        specifier: 6.4.1
+        version: 6.4.1(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0)
 
   pandora-common:
     dependencies:
@@ -536,8 +536,8 @@ importers:
         specifier: 3.1193.0
         version: 3.1193.0
       '@aws-sdk/credential-provider-node':
-        specifier: 3.973.1
-        version: 3.973.1
+        specifier: 3.973.2
+        version: 3.973.2
       '@octokit/auth-oauth-app':
         specifier: 9.0.5
         version: 9.0.5
@@ -808,10 +808,6 @@ packages:
 
   '@aws-sdk/credential-provider-login@3.973.2':
     resolution: {integrity: sha512-Ly90DZaPvokalBRksHvd14g+ZXzAOUV7q/aUEpKdtkhEWtr8v7N2wXy9RV1lGoiPirDui7H1BPp75sEN/O+VNA==}
-    engines: {node: '>=20.0.0'}
-
-  '@aws-sdk/credential-provider-node@3.973.1':
-    resolution: {integrity: sha512-Brxm87hBBkHtQLGUTMUBDKJ9ZigEjmptgpGu4cP3udCyVZsZ7Iaoyi8EGx2aIrlb8ZD3jfZaTZGta1Kl+ICpOw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/credential-provider-node@3.973.2':
@@ -5962,8 +5958,8 @@ packages:
       webpack:
         optional: true
 
-  webpack-dev-server@6.4.0:
-    resolution: {integrity: sha512-UEaFXSrSUEhWuAxYGTKOQmnuKaZzqP1VHGd7ke7gO2XRdu6CVcl1CxWyGom/E70GCwtNuEOtPkMaAjiTx9wRnw==}
+  webpack-dev-server@6.4.1:
+    resolution: {integrity: sha512-cycVsA9I8ngkyA53HP3kM9oHnOP6XCxkiiNHNI59IMqfrHjM8Y6FC+8n74fXAeC4uErs5+aZetho7Ii+6MBYvQ==}
     engines: {node: '>= 22.15.0'}
     hasBin: true
     peerDependencies:
@@ -6254,21 +6250,6 @@ snapshots:
       '@aws-sdk/nested-clients': 3.998.10
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.43.3
-      '@smithy/types': 4.21.0
-      tslib: 2.9.1
-
-  '@aws-sdk/credential-provider-node@3.973.1':
-    dependencies:
-      '@aws-sdk/core': 3.982.2
-      '@aws-sdk/credential-provider-env': 3.972.91
-      '@aws-sdk/credential-provider-http': 3.973.2
-      '@aws-sdk/credential-provider-ini': 3.974.2
-      '@aws-sdk/credential-provider-process': 3.972.91
-      '@aws-sdk/credential-provider-sso': 3.974.2
-      '@aws-sdk/credential-provider-web-identity': 3.973.2
-      '@aws-sdk/types': 3.975.2
-      '@smithy/core': 3.43.3
-      '@smithy/credential-provider-imds': 4.6.0
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
@@ -7346,7 +7327,7 @@ snapshots:
     dependencies:
       playwright: 1.64.1
 
-  '@pmmmwh/react-refresh-webpack-plugin@0.6.3(@types/webpack@5.28.5(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3))(react-refresh@0.19.0)(type-fest@5.10.0)(webpack-dev-server@6.4.0)(webpack@5.113.0)':
+  '@pmmmwh/react-refresh-webpack-plugin@0.6.3(@types/webpack@5.28.5(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3))(react-refresh@0.19.0)(type-fest@5.10.0)(webpack-dev-server@6.4.1)(webpack@5.113.0)':
     dependencies:
       anser: 2.3.5
       core-js-pure: 3.51.0
@@ -7359,7 +7340,7 @@ snapshots:
     optionalDependencies:
       '@types/webpack': 5.28.5(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3)
       type-fest: 5.10.0
-      webpack-dev-server: 6.4.0(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0)
+      webpack-dev-server: 6.4.1(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0)
 
   '@pnpm/config.env-replace@1.1.0': {}
 
@@ -12123,7 +12104,7 @@ snapshots:
 
   webidl-conversions@8.0.1: {}
 
-  webpack-cli@7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.4.0)(webpack@5.113.0):
+  webpack-cli@7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
@@ -12135,7 +12116,7 @@ snapshots:
     optionalDependencies:
       js-yaml: 5.6.0
       json5: 2.2.3
-      webpack-dev-server: 6.4.0(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0)
+      webpack-dev-server: 6.4.1(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0)
 
   webpack-dev-middleware@8.9.1(webpack@5.113.0):
     dependencies:
@@ -12149,7 +12130,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  webpack-dev-server@6.4.0(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0):
+  webpack-dev-server@6.4.1(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.113.0):
     dependencies:
       '@types/connect-history-api-fallback': 1.5.4
       '@types/express': 5.0.6
@@ -12173,7 +12154,7 @@ snapshots:
       ws: 8.23.4
     optionalDependencies:
       webpack: 5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3)
-      webpack-cli: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.4.0)(webpack@5.113.0)
+      webpack-cli: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.113.0)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -12206,7 +12187,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.4.0)(webpack@5.113.0)
+      webpack-cli: 7.3.3(js-yaml@5.6.0)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'

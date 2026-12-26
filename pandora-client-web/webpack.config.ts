@@ -1,5 +1,4 @@
 import ReactRefreshWebpackPlugin from '@pmmmwh/react-refresh-webpack-plugin';
-import postcssAutoprefixer from 'autoprefixer';
 import { execSync } from 'child_process';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import ForkTsCheckerWebpackPlugin from 'fork-ts-checker-webpack-plugin';
@@ -36,8 +35,6 @@ const {
 const SRC_DIR = join(import.meta.dirname, 'src');
 const DIST_DIR = DIST_DIR_OVERRIDE ?? join(import.meta.dirname, 'dist');
 const GAME_NAME = 'Pandora';
-
-type WebpackMinimizer = webpack.WebpackPluginInstance | '...';
 
 interface WebpackEnv {
 	prod?: boolean;
@@ -98,7 +95,6 @@ export default function (env: WebpackEnv): webpack.Configuration {
 			rules: GenerateRules(env),
 		},
 		optimization: {
-			minimizer: GenerateMinimizer(env),
 			usedExports: env.prod ? true : false,
 		},
 		output: {
@@ -224,17 +220,7 @@ function GenerateRules(env: WebpackEnv): webpack.RuleSetRule[] {
 		{
 			test: /\.scss$/i, // only for scss, not plain css
 			type: 'css/auto',
-			use: [
-				{
-					loader: 'postcss-loader',
-					options: {
-						postcssOptions: {
-							plugins: [postcssAutoprefixer()],
-						},
-					},
-				},
-				{ loader: 'sass-loader' },
-			],
+			use: ['sass-loader'],
 		},
 		{
 			test: /\.(png|jpe?g|gif|svg|eot|ttf|woff2?|mp3|wav)$/i,
@@ -252,11 +238,6 @@ function GenerateRules(env: WebpackEnv): webpack.RuleSetRule[] {
 	];
 
 	return moduleRules;
-}
-
-function GenerateMinimizer(_env: WebpackEnv): WebpackMinimizer[] {
-	const minimizer: WebpackMinimizer[] = ['...'];
-	return minimizer;
 }
 
 class GenerateStringPlugin {

@@ -69,6 +69,11 @@ div.main-container {
 		position: relative;
 		--toastify-font-family: #{common.$theme-font-family-variable};
 		--toastify-z-index: 99000;
+
+		// Fix text possibly overlapping with the close button
+		.Toastify__toast:has(> .Toastify__close-button) {
+			padding-right: 24px;
+		}
 	}
 }
 

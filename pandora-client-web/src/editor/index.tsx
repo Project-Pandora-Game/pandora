@@ -5,7 +5,7 @@ import React, { ReactElement, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css' with { type: 'css' };
+import 'react-toastify/dist/ReactToastify.css';
 import { useEvent } from '../common/useEvent.ts';
 import { EulaGate } from '../components/Eula/index.tsx';
 import { Button } from '../components/common/button/button.tsx';

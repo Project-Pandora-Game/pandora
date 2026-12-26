@@ -3,7 +3,7 @@ import './earlyload.ts'; // Stuff that must happen before ANYTHING else
 import { GetLogger, SetConsoleOutput } from 'pandora-common';
 import React, { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import 'react-toastify/dist/ReactToastify.css' with { type: 'css' };
+import 'react-toastify/dist/ReactToastify.css';
 import { Dialogs } from './components/dialog/dialog.tsx';
 import { EulaGate } from './components/Eula/index.tsx';
 import { LoadIndicator } from './components/LoadIndicator/LoadIndicator.tsx';

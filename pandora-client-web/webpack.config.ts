@@ -4,7 +4,6 @@ import { execSync } from 'child_process';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import ForkTsCheckerWebpackPlugin from 'fork-ts-checker-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
-import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import { loadEnvFile } from 'node:process';
 import { join } from 'path';
 import ReactRefreshTypeScript from 'react-refresh-typescript';
@@ -91,6 +90,11 @@ export default function (env: WebpackEnv): webpack.Configuration {
 		},
 		mode,
 		module: {
+			parser: {
+				'css/auto': {
+					exportType: env.prod ? 'link' : 'style',
+				},
+			},
 			rules: GenerateRules(env),
 		},
 		optimization: {
@@ -101,6 +105,8 @@ export default function (env: WebpackEnv): webpack.Configuration {
 			path: DIST_DIR,
 			clean: true,
 			filename: `[name]${env.prod ? '.[contenthash]' : ''}.js`,
+			cssFilename: '[name].[contenthash].css',
+			cssChunkFilename: '[id].[contenthash].css',
 			hashFunction: 'sha256',
 			hashDigest: 'base64url',
 			hashDigestLength: 16,
@@ -185,10 +191,7 @@ function GeneratePlugins(env: WebpackEnv): webpack.WebpackPluginInstance[] {
 	];
 
 	if (env.prod) {
-		plugins.push(new MiniCssExtractPlugin({
-			filename: '[name].[contenthash].css',
-			chunkFilename: '[name].[contenthash].chunk.css',
-		}));
+		// Nothing here
 	} else {
 		plugins.push(new ReactRefreshWebpackPlugin({
 			overlay: false,
@@ -211,15 +214,27 @@ function GenerateRules(env: WebpackEnv): webpack.RuleSetRule[] {
 						jsx: env.prod ? 'react-jsx' : 'react-jsxdev',
 					},
 					getCustomTransformers: () => ({
-						// @ts-expect-error: The typings somehow feel borked with ESM, but it works.
+						// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+						// @ts-ignore: The typings somehow feel borked with ESM, but it works.
 						before: [!env.prod && ReactRefreshTypeScript()].filter(Boolean),
 					}),
 				},
 			}],
 		},
 		{
-			test: /\.s?css$/i,
-			use: GenerateStyleLoaders(env),
+			test: /\.scss$/i, // only for scss, not plain css
+			type: 'css/auto',
+			use: [
+				{
+					loader: 'postcss-loader',
+					options: {
+						postcssOptions: {
+							plugins: [postcssAutoprefixer()],
+						},
+					},
+				},
+				{ loader: 'sass-loader' },
+			],
 		},
 		{
 			test: /\.(png|jpe?g|gif|svg|eot|ttf|woff2?|mp3|wav)$/i,
@@ -244,26 +259,6 @@ function GenerateMinimizer(_env: WebpackEnv): WebpackMinimizer[] {
 	return minimizer;
 }
 
-function GenerateStyleLoaders(env: WebpackEnv): webpack.RuleSetUseItem[] {
-	const styleLoaders: webpack.RuleSetUseItem[] = [
-		(env.prod ? MiniCssExtractPlugin.loader : { loader: 'style-loader' }),
-		{ loader: 'css-loader' },
-		{
-			loader: 'postcss-loader',
-			options: {
-				postcssOptions: {
-					plugins: [
-						postcssAutoprefixer(),
-					],
-				},
-			},
-		},
-		{ loader: 'sass-loader' },
-	];
-
-	return styleLoaders;
-}
-
 class GenerateStringPlugin {
 	private readonly _asset: string;
 	private readonly _value: string;
@@ -276,19 +271,17 @@ class GenerateStringPlugin {
 	}
 
 	public apply(compiler: webpack.Compiler) {
-		compiler.hooks.compilation.tap(this, (compilation) => {
+		compiler.hooks.thisCompilation.tap(this.name, (compilation) => {
 			compilation.hooks.processAssets.tap(
 				{
-					name: 'GenerateVersionJson',
+					name: this.name,
 					stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
 				},
-				(assets) => {
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-					assets[this._asset] = {
-						source: () => this._value,
-						size: () => this._value.length,
-						// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					} as unknown as any;
+				() => {
+					compilation.emitAsset(
+						this._asset,
+						new webpack.sources.RawSource(this._value),
+					);
 				},
 			);
 		});

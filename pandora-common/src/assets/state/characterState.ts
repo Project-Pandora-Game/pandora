@@ -1,4 +1,4 @@
-import { Immutable, freeze } from 'immer';
+import { Immutable, freeze, produce } from 'immer';
 import { clamp, cloneDeep, isEqual } from 'lodash-es';
 import type { CharacterId } from '../../character/index.ts';
 import { RedactSensitiveActionData } from '../../gameLogic/actionLogic/actionUtils.ts';
@@ -445,11 +445,13 @@ export class AssetFrameworkCharacterState implements AssetFrameworkCharacterStat
 					rotation: position.rotation,
 				};
 			} else {
-				// Migrate old fake "character_rotation" bone
+				// Migrate old fake "character_rotation" bone (12/2026)
 				if (Object.hasOwn(bundle.requestedPose.bones, 'character_rotation') && typeof bundle.requestedPose.bones.character_rotation === 'number') {
 					const rotation = CenteredDegreesSchema.safeParse(NormalizeCenteredDegrees(bundle.requestedPose.bones.character_rotation));
 					if (rotation.success) {
-						position.rotation = rotation.data;
+						position = produce(position, (d) => {
+							d.rotation = rotation.data;
+						});
 					} else {
 						logger?.warning('Failed to migrate rotation', rotation.error);
 					}

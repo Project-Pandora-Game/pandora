@@ -9,7 +9,7 @@ import { ModalDialog } from '../../../components/dialog/dialog.tsx';
 import { ContextHelpButton } from '../../../components/help/contextHelpButton.tsx';
 import { GameLogicActionButton } from '../../../components/wardrobe/wardrobeComponents.tsx';
 import { SpaceRoleOrNoneSelectInput } from '../../components/commonInputs/spaceRoleSelect.tsx';
-import { ToggleSettingInput, type SettingDriver } from '../../components/settings/settingsInputs.tsx';
+import { NumberSettingInput, ToggleSettingInput, type SettingDriver } from '../../components/settings/settingsInputs.tsx';
 
 export function RoomSettingsDialog({ room, spaceState, close }: {
 	room: AssetFrameworkRoomState;
@@ -276,6 +276,32 @@ function RoomSettingsFeatures({
 							</ContextHelpButton>
 						</SpaceRoleOrNoneSelectInput>
 						<GlobalSettingNotice roomId={ roomId } driver={ getSettingDriver('itemSpawnMinimumRole') } />
+					</Column>
+				</Column>
+			</fieldset>
+			<fieldset>
+				<legend>Effects</legend>
+				<Column>
+					<Column gap='tiny'>
+						<NumberSettingInput
+							driver={ getSettingDriver('roomDarkening') }
+							withSlider
+							min={ 0 }
+							max={ 10 }
+							step={ 1 }
+							label='Darken the room for characters inside it (similar to blindness)'
+						>
+							<ContextHelpButton>
+								<p>
+									This darkens the room for characters inside it, similar to the blind effect of an item or character modifier.<br />
+									Only characters inside the room are affected — viewers in other rooms are not.
+								</p>
+								<p>
+									It stacks additively with blind effects from items or character modifiers, just like the blind effect itself.
+								</p>
+							</ContextHelpButton>
+						</NumberSettingInput>
+						<GlobalSettingNotice roomId={ roomId } driver={ getSettingDriver('roomDarkening') } />
 					</Column>
 				</Column>
 			</fieldset>

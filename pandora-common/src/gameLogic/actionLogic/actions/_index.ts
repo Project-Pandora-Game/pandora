@@ -11,7 +11,7 @@ import { ActionAppearanceCustomize, AppearanceActionCustomize } from './customiz
 import { ActionDelete, AppearanceActionDeleteSchema } from './delete.ts';
 import { ActionLockAction, AppearanceActionLockAction } from './lockAction.ts';
 import { ActionModuleAction, AppearanceActionModuleAction } from './moduleAction.ts';
-import { ActionMoveCharacter, AppearanceActionMoveCharacter } from './moveCharacter.ts';
+import { ActionMoveCharacter2, AppearanceActionMoveCharacter2 } from './moveCharacter2.ts';
 import { ActionMoveItem, AppearanceActionMoveItem } from './moveItem.ts';
 import { ActionPoint, AppearanceActionPoint } from './point.ts';
 import { ActionAppearanceRandomize, AppearanceActionRandomize } from './randomize.ts';
@@ -28,7 +28,7 @@ const AppearanceActionSchemaBase = z.discriminatedUnion('type', [
 	AppearanceActionCreateSchema,
 	AppearanceActionDeleteSchema,
 	AppearanceActionTransferSchema,
-	AppearanceActionMoveCharacter,
+	AppearanceActionMoveCharacter2,
 	AppearanceActionBody,
 	AppearanceActionMoveItem,
 	AppearanceActionColor,
@@ -83,8 +83,8 @@ function ApplyActionBase(
 			return ActionDelete({ ...arg, action });
 		case 'transfer':
 			return ActionTransferItem({ ...arg, action });
-		case 'moveCharacter':
-			return ActionMoveCharacter({ ...arg, action });
+		case 'moveCharacter2':
+			return ActionMoveCharacter2({ ...arg, action });
 		case 'moveItem':
 			return ActionMoveItem({ ...arg, action });
 		case 'color':

@@ -14,7 +14,7 @@ export function RedactSensitiveActionData(originalAction: Immutable<AppearanceAc
 		case 'create':
 		case 'delete':
 		case 'transfer':
-		case 'moveCharacter':
+		case 'moveCharacter2':
 		case 'body':
 		case 'moveItem':
 		case 'color':

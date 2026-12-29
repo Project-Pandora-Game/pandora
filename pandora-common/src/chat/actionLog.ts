@@ -7,7 +7,7 @@ import { Assert } from '../utility/misc.ts';
 import { ChatReceivedMessageBaseSchema, IChatMessageActionTargetCharacterSchema, type IChatMessageActionTargetCharacter } from './chatCommon.ts';
 
 const GAME_LOGIC_ACTIONS_ENTRY_COOLDOWN = {
-	moveCharacter: 30_000,
+	moveCharacter2: 30_000,
 	moveItem: 30_000,
 	roomDeviceDeploy: 30_000,
 	color: 30_000,
@@ -61,17 +61,24 @@ export function ActionLogShouldDeduplicate(action: Immutable<ChatMessageActionLo
 		}
 
 		switch (logicAction.type) {
-			case 'moveCharacter':
-				return lastLogicAction.type === 'moveCharacter' &&
+			case 'moveCharacter2':
+				return lastLogicAction.type === 'moveCharacter2' &&
 					// Target must match
 					isEqual(logicAction.target, lastLogicAction.target) &&
-					// Both deduplicated actions must be about moving or not
-					logicAction.moveTo?.type === lastLogicAction.moveTo?.type &&
+					// Room change always triggers
+					logicAction.room === undefined && lastLogicAction.room === undefined &&
+					// Both deduplicated actions must be about moving in the same way
+					((logicAction.x !== undefined) === (lastLogicAction.x !== undefined)) &&
+					((logicAction.y !== undefined) === (lastLogicAction.y !== undefined)) &&
+					((logicAction.yOffset !== undefined) === (lastLogicAction.yOffset !== undefined)) &&
+					((logicAction.rotation !== undefined) === (lastLogicAction.rotation !== undefined)) &&
+					((logicAction.following !== undefined) === (lastLogicAction.following !== undefined)) &&
+					// Follow type must not change
+					logicAction.following?.followType === lastLogicAction.following?.followType &&
 					// Follow target must not change
-					logicAction.moveTo?.following?.followType === lastLogicAction.moveTo?.following?.followType &&
-					isEqual(logicAction.moveTo?.following?.target, lastLogicAction.moveTo?.following?.target) &&
+					isEqual(logicAction.following?.target, lastLogicAction.following?.target) &&
 					// Both deduplicated actions must be about posing or not
-					(logicAction.pose != null) === (lastLogicAction.pose != null);
+					((logicAction.pose !== undefined) === (lastLogicAction.pose !== undefined));
 
 			case 'moveItem':
 				return lastLogicAction.type === 'moveItem' &&

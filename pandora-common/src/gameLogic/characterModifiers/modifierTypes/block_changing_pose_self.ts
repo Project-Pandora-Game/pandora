@@ -38,7 +38,10 @@ Other characters can still change the pose of this character normally, if they h
 		},
 	},
 
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	checkCharacterAction(config, action, player, _result) {
+		/*
+		// FIXME: Reconsider how this modifier should actually apply after the action rework
 		if (action.type === 'moveCharacter') {
 			if (action.target.characterId !== player.appearance.id)
 				return 'allow';
@@ -58,6 +61,7 @@ Other characters can still change the pose of this character normally, if they h
 			if (config.limitRotating && action.moveTo?.type === 'normal' && action.moveTo.rotation !== player.appearance.characterState.position.rotation)
 				return 'block';
 		}
+		*/
 
 		return 'allow';
 	},

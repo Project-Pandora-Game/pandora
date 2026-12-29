@@ -34,3 +34,10 @@ export const CARDINAL_DIRECTION_NAMES: Readonly<Record<CardinalDirection, string
 	S: 'South',
 	W: 'West',
 };
+
+export const CARDINAL_DIRECTION_INVERSE: Readonly<Record<CardinalDirection, CardinalDirection>> = {
+	N: 'S',
+	E: 'W',
+	S: 'N',
+	W: 'E',
+};

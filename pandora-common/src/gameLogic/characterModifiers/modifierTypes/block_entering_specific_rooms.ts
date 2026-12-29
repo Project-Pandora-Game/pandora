@@ -24,14 +24,14 @@ Note that this modifier will not work well on owners and admins within a space o
 		},
 	},
 
-	checkCharacterAction(config, action, player, result) {
-		if (action.type !== 'moveCharacter')
+	checkCharacterAction(config, action, player) {
+		if (action.type !== 'moveCharacter2')
 			return 'allow';
 
-		if (action.moveTo?.type === 'normal') {
-			const targetRoom = player.appearance.gameState.space.getRoom(action.moveTo.room);
+		if (action.room != null) {
+			const targetRoom = player.appearance.gameState.space.getRoom(action.room);
 			// Only limit if the room actually changes - not movement within the room if brought there through other means
-			if (targetRoom != null && targetRoom.id !== result.originalState.getCharacterState(player.appearance.id)?.currentRoom) {
+			if (targetRoom != null && targetRoom.id !== player.appearance.characterState.currentRoom) {
 				const targetRoomName = targetRoom.displayName;
 				const targetRoomId = targetRoom.id;
 

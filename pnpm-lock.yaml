@@ -232,8 +232,8 @@ importers:
         specifier: 1.5.0
         version: 1.5.0
       immer:
-        specifier: 11.2.16
-        version: 11.2.16
+        specifier: 11.2.26
+        version: 11.2.26
       socket.io-client:
         specifier: 4.8.4
         version: 4.8.4(supports-color@8.1.1)
@@ -306,8 +306,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       immer:
-        specifier: 11.2.16
-        version: 11.2.16
+        specifier: 11.2.26
+        version: 11.2.26
       inter-ui:
         specifier: 4.1.1
         version: 4.1.1
@@ -481,8 +481,8 @@ importers:
         specifier: 5.1.0
         version: 5.1.0
       immer:
-        specifier: 11.2.16
-        version: 11.2.16
+        specifier: 11.2.26
+        version: 11.2.26
       lodash-es:
         specifier: 4.18.1
         version: 4.18.1
@@ -545,8 +545,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0(supports-color@8.1.1)
       immer:
-        specifier: 11.2.16
-        version: 11.2.16
+        specifier: 11.2.26
+        version: 11.2.26
       json-diff:
         specifier: 1.0.6
         version: 1.0.6
@@ -563,8 +563,8 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       nodemailer:
-        specifier: 10.6.10
-        version: 10.6.10
+        specifier: 10.6.11
+        version: 10.6.11
       pandora-common:
         specifier: workspace:*
         version: link:../pandora-common
@@ -636,8 +636,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0(supports-color@8.1.1)
       immer:
-        specifier: 11.2.16
-        version: 11.2.16
+        specifier: 11.2.26
+        version: 11.2.26
       json-diff:
         specifier: 1.0.6
         version: 1.0.6
@@ -724,8 +724,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0(supports-color@8.1.1)
       mailparser:
-        specifier: 3.15.7
-        version: 3.15.7
+        specifier: 3.15.9
+        version: 3.15.9
       nyc:
         specifier: 18.0.0
         version: 18.0.0(supports-color@8.1.1)
@@ -3615,8 +3615,8 @@ packages:
     resolution: {integrity: sha512-52N+Y4HRMOJmbLmr+DqO4iSRyyB7N52gm7PWCT6h0p978+oKbqHCB7gIJIwZvBUsjlSdWbrBFqUSmIFNZMpn0A==}
     engines: {node: '>= 4'}
 
-  immer@11.2.16:
-    resolution: {integrity: sha512-6bHcAbK1Wi2iAzaFWu7BYJc0h8GZPRjl30oMsdsWMJEdgi/2T3FdNz+q2I+yXRvz6JXG9a1eTCMkdLUYXimp+w==}
+  immer@11.2.26:
+    resolution: {integrity: sha512-NHZ1azJ8XTJY0eShnZuSFlvWY+jwtmpx1J69sXHssT9Fl9teTT1en/Majtd/2Ya6JlQwdlwBgKXECybMjgPdqw==}
 
   immutable@5.2.1:
     resolution: {integrity: sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA==}
@@ -4213,8 +4213,8 @@ packages:
   magic-bytes.js@1.13.1:
     resolution: {integrity: sha512-x5sn4UX2k5gCWlcfmoFwG4TPie8+dctESyqOBdhB5p6MsgWXdBKGmt9nXPObj/JI50TTL928lc5Yt1WntMn1bw==}
 
-  mailparser@3.15.7:
-    resolution: {integrity: sha512-qWU/h9NAMTICSW5RICE+tRNUrCwJOW8PzdJiGJcK8otaP8KEQGxZN4ZNcAjZChyO2ZdZY4wWJBaHgFUxJmXW3g==}
+  mailparser@3.15.9:
+    resolution: {integrity: sha512-XbzTSwignX8vTfWoRLMxpTAwyMzM8Sr+cwhfYnXyvCcj6Qi6Snbm7Qu7OA74qE7CksxFLkT/5e9GjoDlXzu14Q==}
     engines: {node: '>=20.0.0'}
 
   make-dir@3.1.0:
@@ -4497,8 +4497,12 @@ packages:
     resolution: {integrity: sha512-cStaBkGexA4a3nKGgUOEwSMTmRkRtj6KQGFAPpa/erYWTA72Hkc63mAP1pAC+TA96cdXdGbX5mKDojzdqRR1Kg==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.10:
-    resolution: {integrity: sha512-/KBL4vgOhNpd+PHMs/OgZlRE/wcuMi1yQGqL4vewNNqmDxmnHF4QIx7fTdNEOsTpF/HWQPFVvuekno2YQNfA2Q==}
+  nodemailer@10.6.11:
+    resolution: {integrity: sha512-Y5u2wkYQx/PmCG7UdN35eBSbp6SZV4fk59TRmgSWtqDFgoSZyOJI1tbCeCmyTUQGq/tmlS4Wl2an/reKg/g71Q==}
+    engines: {node: '>=20.0.0'}
+
+  nodemailer@11.1.0:
+    resolution: {integrity: sha512-Bg69Z1Pb+k6fYoeoyJsNLmRWflW+sINpDq8+Ad5QDyEOT32qk/NpH6elDIqkrcEe7PHLrlRN+RJZp6z0nDFN0w==}
     engines: {node: '>=20.0.0'}
 
   nodemon@3.1.14:
@@ -7450,7 +7454,7 @@ snapshots:
 
   '@types/mailparser@3.10.0':
     dependencies:
-      mailparser: 3.15.7
+      mailparser: 3.15.9
 
   '@types/node@24.19.5':
     dependencies:
@@ -9463,7 +9467,7 @@ snapshots:
 
   ignore@7.0.16: {}
 
-  immer@11.2.16: {}
+  immer@11.2.26: {}
 
   immutable@5.2.1: {}
 
@@ -10247,7 +10251,7 @@ snapshots:
 
   magic-bytes.js@1.13.1: {}
 
-  mailparser@3.15.7:
+  mailparser@3.15.9:
     dependencies:
       '@zone-eu/mailsplit': 5.4.32
       he: 1.2.0
@@ -10255,7 +10259,7 @@ snapshots:
       htmlparser2: 10.1.0
       libmime: 5.6.5
       linkify-it: 6.1.2
-      nodemailer: 10.6.10
+      nodemailer: 11.1.0
       punycode.js: 2.3.1
       tlds: 1.261.0
 
@@ -10476,7 +10480,9 @@ snapshots:
 
   node-releases@2.0.71: {}
 
-  nodemailer@10.6.10: {}
+  nodemailer@10.6.11: {}
+
+  nodemailer@11.1.0: {}
 
   nodemon@3.1.14:
     dependencies:

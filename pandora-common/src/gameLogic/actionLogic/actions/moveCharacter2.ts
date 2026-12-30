@@ -140,16 +140,18 @@ export function ActionMoveCharacter2({
 						return processingContext.invalid();
 					}
 				}
+
+				// Find characters currently in the target room, to calculate new position that avoids them
+				const avoid = Array.from(processingContext.manipulator.currentState.characters.values())
+					.filter((c) => c.id !== target.appearance.id && c.currentRoom === targetRoom.id)
+					.map((c) => c.position.position);
+
+				// Generate a new position for the character in the new room (this can be overridden by supplied position, processed later)
+				newPosition.room = targetRoom.id;
+				finalRoom = targetRoom;
+				newPosition.position = GenerateInitialRoomPosition(targetRoom, entryDirection, avoid);
 			}
 
-			// Generate a new position for the character in the new room (this can be overridden by supplied position, processed later)
-			newPosition.room = targetRoom.id;
-			finalRoom = targetRoom;
-			// Find characters currently in the target room, to calculate new position that avoids them
-			const avoid = Array.from(processingContext.manipulator.currentState.characters.values())
-				.filter((c) => c.id !== target.appearance.id && c.currentRoom === targetRoom.id)
-				.map((c) => c.position.position);
-			newPosition.position = GenerateInitialRoomPosition(targetRoom, entryDirection, avoid);
 		}
 
 		// Apply position change

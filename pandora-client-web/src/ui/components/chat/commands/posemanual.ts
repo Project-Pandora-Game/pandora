@@ -15,9 +15,9 @@ import {
 	type Promisable,
 	type Satisfies,
 } from 'pandora-common';
-import { CreateMoveCharacterAction, type MoveCharacterActionParams } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import type { PlayerCharacter } from '../../../../character/player.ts';
 import type { GameState } from '../../../../components/gameContext/gameStateContextProvider.tsx';
+import type { PosePresetMoveActionParams } from '../../../../components/wardrobe/poseDetail/poseButton.tsx';
 import { GetVisibleBoneName } from '../../../../components/wardrobe/wardrobeUtils.ts';
 import { CommandDoGameAction } from '../commandHelpers/gameAction.tsx';
 import { CreateClientCommand } from '../commandsHelpers.ts';
@@ -30,12 +30,12 @@ export const COMMAND_POSEMANUAL: IClientCommand<ICommandExecutionContextClient> 
 	longDescription: `(alternative command: '/pm')`,
 	handler: CreateClientCommand()
 		.fork('type', (forkCtx) => {
-			function doPose(gameState: GameState, player: PlayerCharacter, params: MoveCharacterActionParams): Promisable<boolean> {
-				const playerState = gameState.globalState.currentState.getCharacterState(player.id);
-				if (playerState == null)
-					return false;
-
-				return CommandDoGameAction(gameState, CreateMoveCharacterAction(params, playerState));
+			function doPose(gameState: GameState, player: PlayerCharacter, params: PosePresetMoveActionParams): Promisable<boolean> {
+				return CommandDoGameAction(gameState, {
+					...params,
+					type: 'moveCharacter2',
+					target: player.actionSelector,
+				});
 			}
 
 			function armHandler(arm: Satisfies<'leftArm' | 'rightArm' | 'arms', keyof PartialAppearancePose>) {

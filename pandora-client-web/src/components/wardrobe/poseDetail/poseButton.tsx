@@ -10,12 +10,12 @@ import {
 	MergePartialAppearancePoses,
 	PartialAppearancePose,
 	ProduceAppearancePose,
+	type AppearanceAction,
 	type AssetManager,
 	type AssetsPosePresetPreview,
 	type CenteredDegrees,
 	type ReadonlyAppearanceLimitTree,
 } from 'pandora-common';
-import type { MoveCharacterActionParams } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import { ReactElement, useEffect, useRef } from 'react';
 import { useAccountSettings } from '../../../services/accountLogic/accountManagerHooks.ts';
 import { useDevicePixelRatio } from '../../../services/screenResolution/screenResolutionHooks.ts';
@@ -33,6 +33,9 @@ type CheckedPosePreset = {
 	yOffset?: number;
 	name: string;
 };
+
+/** Parameters of the "move character" action that can be applied by a pose preset. */
+export type PosePresetMoveActionParams = Pick<AppearanceAction<'moveCharacter2'>, 'pose' | 'rotation' | 'yOffset'>;
 
 const CHARACTER_STATE_LIMITS_CACHE = new WeakMap<AssetFrameworkCharacterState, ReadonlyAppearanceLimitTree>();
 function CheckPosePreset(pose: AssetsPosePreset, characterState: AssetFrameworkCharacterState): CheckedPosePreset {
@@ -92,7 +95,7 @@ export function PoseButton({ preset, preview, setPose, characterState }: {
 	preset: Immutable<AssetsPosePreset>;
 	preview?: Immutable<AssetsPosePresetPreview>;
 	characterState: AssetFrameworkCharacterState;
-	setPose: (params: MoveCharacterActionParams) => void;
+	setPose: (params: PosePresetMoveActionParams) => void;
 }): ReactElement {
 	const { name, available, requested, active, pose, rotation, yOffset } = CheckPosePreset(preset, characterState);
 	return (

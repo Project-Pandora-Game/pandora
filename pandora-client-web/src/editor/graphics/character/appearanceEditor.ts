@@ -24,7 +24,6 @@ import {
 	type AssetFrameworkGlobalState,
 	type ICharacterPrivateData,
 } from 'pandora-common';
-import { CreateMoveCharacterAction } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import { CharacterEvents } from '../../../character/character.ts';
 import type { PlayerCharacter } from '../../../character/player.ts';
 import type { Editor } from '../../editor.tsx';
@@ -68,9 +67,11 @@ export class AppearanceEditor extends CharacterAppearance {
 			throw new Error(`Attempt to get pose for unknown bone: ${bone}`);
 
 		if (definition.type === 'pose') {
-			return this.editorDoAction(CreateMoveCharacterAction({
+			return this.editorDoAction({
+				type: 'moveCharacter2',
+				target: { type: 'character', characterId: this.id },
 				pose: { bones: { [bone]: value } },
-			}, this.characterState));
+			});
 		} else if (definition.type === 'body') {
 			return this.editorDoAction({
 				type: 'body',
@@ -127,9 +128,11 @@ export class AppearanceEditor extends CharacterAppearance {
 	}
 
 	public setView(view: CharacterView, context: EditorActionContext = {}): boolean {
-		return this.editorDoAction(CreateMoveCharacterAction({
+		return this.editorDoAction({
+			type: 'moveCharacter2',
+			target: { type: 'character', characterId: this.id },
 			pose: { view },
-		}, this.characterState), context);
+		}, context);
 	}
 }
 

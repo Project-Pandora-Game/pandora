@@ -22,7 +22,6 @@ import {
 	type CenteredDegrees,
 	type ItemDisplayNameType,
 } from 'pandora-common';
-import { CreateMoveCharacterAction, type MoveCharacterActionParams } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import React, { ReactElement, useCallback, useId, useMemo, useState } from 'react';
 import * as z from 'zod';
 import bodyIcon from '../../../assets/icons/body.svg';
@@ -32,7 +31,6 @@ import { useBrowserStorage } from '../../../browserStorage.ts';
 import { Character } from '../../../character/character.ts';
 import type { ChildrenProps } from '../../../common/reactTypes.ts';
 import { useDebouncedValue } from '../../../common/useDebounceValue.ts';
-import { useEvent } from '../../../common/useEvent.ts';
 import { useRemotelyUpdatedUserInput } from '../../../common/useRemotelyUpdatedUserInput.ts';
 import { Checkbox } from '../../../common/userInteraction/checkbox.tsx';
 import { NumberInput } from '../../../common/userInteraction/input/numberInput.tsx';
@@ -47,7 +45,7 @@ import { CreateExportedDataMatcher, ParseImportData } from '../../exportImport/e
 import { useCheckAddPermissions } from '../../gameContext/permissionCheckProvider.tsx';
 import { ResolveItemDisplayName } from '../itemDetail/wardrobeItemName.tsx';
 import { FixupStoredPosePreset } from '../poseDetail/customPosePresetStorage.ts';
-import { PoseButton, PoseButtonPreview } from '../poseDetail/poseButton.tsx';
+import { PoseButton, PoseButtonPreview, type PosePresetMoveActionParams } from '../poseDetail/poseButton.tsx';
 import { WardrobeStoredPosePresets } from '../poseDetail/storedPosePresets.tsx';
 import { useWardrobeActionContext, useWardrobeExecuteCallback, useWardrobePermissionRequestCallback } from '../wardrobeActionContext.tsx';
 import { ActionButtonHoverInfo, ActionProblemsContent } from '../wardrobeActionProblems.tsx';
@@ -116,7 +114,7 @@ function GetFilteredAssetsPosePresets(characterState: AssetFrameworkCharacterSta
 function WardrobePoseCategoryInternal({ poseCategory, setPose, characterState }: {
 	poseCategory: Immutable<AssetsPosePresetCategory>;
 	characterState: AssetFrameworkCharacterState;
-	setPose: (params: MoveCharacterActionParams) => void;
+	setPose: (params: PosePresetMoveActionParams) => void;
 }): ReactElement {
 	return (
 		<FieldsetToggle legend={ poseCategory.category } persistent={ 'bone-ui-pose-' + poseCategory.category }>
@@ -138,7 +136,7 @@ function WardrobePoseCategoryInternal({ poseCategory, setPose, characterState }:
 
 export function WardrobePoseCategories({ characterState, setPose }: {
 	characterState: AssetFrameworkCharacterState;
-	setPose: (params: MoveCharacterActionParams) => void;
+	setPose: (params: PosePresetMoveActionParams) => void;
 }): ReactElement {
 	const { wardrobeItemDisplayNameType } = useAccountSettings();
 	const poses = useMemo(() => GetFilteredAssetsPosePresets(characterState, wardrobeItemDisplayNameType), [characterState, wardrobeItemDisplayNameType]);
@@ -157,7 +155,7 @@ export function WardrobePoseCategories({ characterState, setPose }: {
 
 export function WardrobeViewPose({ setPose, characterState }: {
 	characterState: AssetFrameworkCharacterState;
-	setPose: (params: MoveCharacterActionParams) => void;
+	setPose: (params: PosePresetMoveActionParams) => void;
 }) {
 	return (
 		<table className='armPositioningTable'>
@@ -189,7 +187,7 @@ export function WardrobeViewPose({ setPose, characterState }: {
 
 export function WardrobeArmPoses({ setPose, characterState }: {
 	characterState: AssetFrameworkCharacterState;
-	setPose: (params: MoveCharacterActionParams) => void;
+	setPose: (params: PosePresetMoveActionParams) => void;
 }): ReactElement {
 	const [controlIndividually, setControlIndividually] = useBrowserStorage<boolean>('posing.arms-control-individually', false, z.boolean());
 
@@ -370,7 +368,7 @@ export function WardrobeArmPoses({ setPose, characterState }: {
 
 export function WardrobeLegsPose({ setPose, characterState }: {
 	characterState: AssetFrameworkCharacterState;
-	setPose: (params: MoveCharacterActionParams) => void;
+	setPose: (params: PosePresetMoveActionParams) => void;
 }) {
 	return (
 		<>
@@ -432,7 +430,7 @@ export function WardrobeLegsPose({ setPose, characterState }: {
 	);
 }
 
-export function WardrobePoseGui({ characterState }: {
+export function WardrobePoseGui({ character, characterState }: {
 	character: Character;
 	characterState: AssetFrameworkCharacterState;
 }): ReactElement {
@@ -441,9 +439,13 @@ export function WardrobePoseGui({ characterState }: {
 	const assetManager = characterState.assetManager;
 	const allBones = useMemo(() => assetManager.getAllBones(), [assetManager]);
 
-	const setPoseDirect = useEvent((params: MoveCharacterActionParams) => {
-		execute(CreateMoveCharacterAction(params, characterState));
-	});
+	const setPoseDirect = useCallback((params: PosePresetMoveActionParams) => {
+		execute({
+			...params,
+			type: 'moveCharacter2',
+			target: character.actionSelector,
+		});
+	}, [execute, character]);
 
 	const { wardrobePosingCategoryDefault } = useAccountSettings();
 	const [focusedCategory, setFocusedCategory] = useState<'custom' | 'basic' | 'manual' | number>(wardrobePosingCategoryDefault);
@@ -571,7 +573,7 @@ export function WardrobePoseGui({ characterState }: {
 											/>
 										))
 								}
-								<RoomManualYOffsetControl characterState={ characterState } />
+								<RoomManualYOffsetControl character={ character } characterState={ characterState } />
 							</>
 						) : focusedCategory === 'manual' ? (
 							<FieldsetToggle legend='Manual posing' persistent='bone-ui-dev-pose'>
@@ -579,7 +581,7 @@ export function WardrobePoseGui({ characterState }: {
 									<WardrobeViewPose characterState={ characterState } setPose={ setPose } />
 									<WardrobeArmPoses characterState={ characterState } setPose={ setPose } />
 									<WardrobeLegsPose characterState={ characterState } setPose={ setPose } />
-									<RoomManualYOffsetControl characterState={ characterState } />
+									<RoomManualYOffsetControl character={ character } characterState={ characterState } />
 									<BoneRowBaseElement
 										name='Character rotation'
 										requestedRotation={ characterState.position.rotation }
@@ -735,7 +737,8 @@ export function BoneRowBaseElement({ name, requestedRotation, actualRotation, on
 	);
 }
 
-function RoomManualYOffsetControl({ characterState }: {
+function RoomManualYOffsetControl({ character, characterState }: {
+	character: Character;
 	characterState: AssetFrameworkCharacterState;
 }): ReactElement {
 	const [execute] = useWardrobeExecuteCallback({ allowMultipleSimultaneousExecutions: true });
@@ -744,15 +747,17 @@ function RoomManualYOffsetControl({ characterState }: {
 
 	const disableManualMove = characterState.position.following != null && characterState.position.following.followType !== 'leash';
 
-	const setYOffset = useEvent((newYOffset: number) => {
+	const setYOffset = useCallback((newYOffset: number) => {
 		if (disableManualMove)
 			return;
 
 		setYOffsetLocal(newYOffset);
-		execute(CreateMoveCharacterAction({
+		execute({
+			type: 'moveCharacter2',
+			target: character.actionSelector,
 			yOffset: newYOffset,
-		}, characterState));
-	});
+		});
+	}, [execute, setYOffsetLocal, disableManualMove, character]);
 
 	return (
 		<Row padding='small'>

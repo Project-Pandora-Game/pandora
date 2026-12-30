@@ -1,5 +1,4 @@
 import { AppearanceArmPose, AssetFrameworkCharacterState, CharacterArmsPose, NormalizeCenteredDegrees } from 'pandora-common';
-import { CreateMoveCharacterAction, type MoveCharacterActionParams } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import { ReactElement, useCallback, useMemo, useState } from 'react';
 import { Checkbox } from '../../../common/userInteraction/checkbox.tsx';
 import { Button } from '../../../components/common/button/button.tsx';
@@ -8,6 +7,7 @@ import { FieldsetToggle } from '../../../components/common/fieldsetToggle/index.
 import { ExternalLink } from '../../../components/common/link/externalLink.tsx';
 import { ModalDialog } from '../../../components/dialog/dialog.tsx';
 import { ContextHelpButton } from '../../../components/help/contextHelpButton.tsx';
+import type { PosePresetMoveActionParams } from '../../../components/wardrobe/poseDetail/poseButton.tsx';
 import { WardrobeExpressionGui } from '../../../components/wardrobe/views/wardrobeExpressionsView.tsx';
 import { BoneRowBaseElement, BoneRowElement, WardrobeArmPoses, WardrobeLegsPose, WardrobePoseCategories } from '../../../components/wardrobe/views/wardrobePoseView.tsx';
 import { useObservable } from '../../../observable.ts';
@@ -23,9 +23,12 @@ export function BoneUI(): ReactElement {
 	const allBones = useMemo(() => assetManager.getAllBones(), [assetManager]);
 	const showBones = useObservable(editor.showBones);
 
-	const setPose = useCallback((params: MoveCharacterActionParams) => {
-		const appearance = character.getAppearance();
-		appearance.editorDoAction(CreateMoveCharacterAction(params, appearance.characterState));
+	const setPose = useCallback((params: PosePresetMoveActionParams) => {
+		character.getAppearance().editorDoAction({
+			...params,
+			type: 'moveCharacter2',
+			target: character.actionSelector,
+		});
 	}, [character]);
 
 	return (

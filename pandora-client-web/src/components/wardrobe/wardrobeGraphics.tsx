@@ -12,7 +12,6 @@ import {
 	type Item,
 	type RoomProjectionResolver,
 } from 'pandora-common';
-import { CreateMoveCharacterAction } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import React, { ReactElement, ReactNode, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { GraphicsManagerInstance } from '../../assets/graphicsManager.ts';
 import { Character } from '../../character/character.ts';
@@ -50,11 +49,13 @@ export function WardrobeCharacterPreview({ character, characterState, globalStat
 	showCharacterEffects?: boolean;
 }): ReactElement {
 	const id = useId();
-	const [turnAround, processingTurnAround] = useAppearanceActionEvent(CreateMoveCharacterAction({
+	const [turnAround, processingTurnAround] = useAppearanceActionEvent({
+		type: 'moveCharacter2',
+		target: character.actionSelector,
 		pose: {
 			view: characterState.requestedPose.view === 'front' ? 'back' : 'front',
 		},
-	}, characterState));
+	});
 
 	const [hideItems, setHideItems] = useState(false);
 

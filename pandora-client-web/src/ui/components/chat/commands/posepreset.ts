@@ -1,7 +1,6 @@
 import { Immutable } from 'immer';
 import { camelCase } from 'lodash-es';
 import { AssetsPosePresetCategory, CommandSelectorNamedValue, MergePartialAppearancePoses, type AssetsPosePreset } from 'pandora-common';
-import { CreateMoveCharacterAction } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import { FixupStoredPosePreset, StoredPosePresets } from '../../../../components/wardrobe/poseDetail/customPosePresetStorage.ts';
 import { CommandDoGameAction } from '../commandHelpers/gameAction.tsx';
 import { CreateClientCommand } from '../commandsHelpers.ts';
@@ -44,18 +43,16 @@ export const COMMAND_POSEPRESET: IClientCommand<ICommandExecutionContextClient> 
 				]);
 			}
 		})
-		.handler(({ player, gameState, globalState }, { pose }) => {
+		.handler(({ player, gameState }, { pose }) => {
 			// Always specifying extends allows us to strip any non-pose properties
 			const mergedPose = MergePartialAppearancePoses(pose, pose.optional ?? {});
 
-			const playerState = globalState.getCharacterState(player.id);
-			if (playerState == null)
-				return false;
-
-			return CommandDoGameAction(gameState, CreateMoveCharacterAction({
+			return CommandDoGameAction(gameState, {
+				type: 'moveCharacter2',
+				target: player.actionSelector,
 				pose: mergedPose,
 				rotation: pose.rotation,
 				yOffset: pose.yOffset,
-			}, playerState));
+			});
 		}),
 };

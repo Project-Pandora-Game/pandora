@@ -12,7 +12,6 @@ import {
 	type Coordinates,
 	type RoomProjectionResolver,
 } from 'pandora-common';
-import { CreateMoveCharacterAction } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import { CanvasTextMetrics, GraphicsContext, Rectangle, TextStyle, type Cursor, type EventMode, type Filter } from 'pixi.js';
 import { memo, ReactElement, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'react-toastify';
@@ -120,11 +119,13 @@ export const RoomCharacterInteractive = memo(function RoomCharacterInteractiveIm
 		let newYOffset;
 		[newX, newY, newYOffset] = projectionResolver.fixupPosition([newX, newY, yOffsetExtra]);
 
-		const action: AppearanceAction = CreateMoveCharacterAction({
+		const action: AppearanceAction = {
+			type: 'moveCharacter2',
+			target: character.actionSelector,
 			x: newX,
 			y: newY,
 			yOffset: newYOffset,
-		}, characterState);
+		};
 
 		Promise.resolve()
 			.then(() => {

@@ -1,7 +1,6 @@
 import type { Immutable } from 'immer';
 import { throttle } from 'lodash-es';
-import { ArmFingersSchema, ArmPoseSchema, ArmRotationSchema, Assert, CharacterSize, EMPTY_ARRAY, MergePartialAppearancePoses, NormalizeCenteredDegrees, RAD_TO_DEG, Vector2, Vector2GetAngle, type AssetFrameworkCharacterState, type BoneDefinition, type InversePosingHandle, type RoomProjectionResolver } from 'pandora-common';
-import { CreateMoveCharacterAction, type MoveCharacterActionParams } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
+import { ArmFingersSchema, ArmPoseSchema, ArmRotationSchema, Assert, CharacterSize, EMPTY_ARRAY, MergePartialAppearancePoses, NormalizeCenteredDegrees, RAD_TO_DEG, Vector2, Vector2GetAngle, type AppearanceAction, type AssetFrameworkCharacterState, type BoneDefinition, type CenteredDegrees, type InversePosingHandle, type PartialAppearancePose, type RoomProjectionResolver } from 'pandora-common';
 import * as PIXI from 'pixi.js';
 import { ReactElement, useCallback, useMemo, useRef, useState } from 'react';
 import { useAssetManager } from '../../assets/assetManager.tsx';
@@ -14,7 +13,7 @@ import { LIVE_UPDATE_THROTTLE } from '../../config/Environment.ts';
 import { useObservable } from '../../observable.ts';
 import { useAccountSettings } from '../../services/accountLogic/accountManagerHooks.ts';
 import { useRoomScreenContext } from '../../ui/screens/room/roomContext.tsx';
-import { useCanMoveCharacter, useCanPoseCharacter } from '../../ui/screens/room/roomPermissionChecks.tsx';
+import { useCanMoveCharacter, useCanPoseCharacter, useCanRotateCharacter } from '../../ui/screens/room/roomPermissionChecks.tsx';
 import { useCharacterPoseEvaluator } from '../appearanceConditionEvaluator.ts';
 import { Container } from '../baseComponents/container.ts';
 import { Graphics } from '../baseComponents/graphics.ts';
@@ -77,9 +76,12 @@ export function RoomCharacterMovePoseTool({
 	const innerTickerRef = useTickerRef();
 
 	const canMoveCharacter = useCanMoveCharacter(character);
+	const canRotateCharacter = useCanRotateCharacter(character);
 	const canPoseCharacter = useCanPoseCharacter(character);
+
 	const followingBlocked = characterState.position.following != null && characterState.position.following.followType !== 'leash';
 	const movingDisabled = canMoveCharacter === 'forbidden' || followingBlocked;
+	const rotationDisabled = canRotateCharacter === 'forbidden';
 	const posingDisabled = canPoseCharacter === 'forbidden';
 
 	const {
@@ -103,21 +105,57 @@ export function RoomCharacterMovePoseTool({
 	// Distance of the movement handles from the character's anchor, for the drag maths
 	const moveHandlesLocalY = moveHandlesY - pivot.y;
 
+	//#region Updates
+
+	const moveDirect = useCallback((params: Omit<AppearanceAction<'moveCharacter2'>, 'type' | 'target'>) => {
+		execute({
+			...params,
+			type: 'moveCharacter2',
+			target: character.actionSelector,
+		});
+	}, [character, execute]);
+
+	// Pose updates from different sources (dragging bones, wheel stepping, buttons) are merged while waiting for the throttle,
+	// so a later update never replaces a still-pending update of a different field.
+	const pendingMove = useRef<Omit<AppearanceAction<'moveCharacter2'>, 'type' | 'target'> | null>(null);
+	const flushMove = useEvent(() => {
+		const pose = pendingMove.current;
+		pendingMove.current = null;
+		if (pose != null) {
+			moveDirect(pose);
+		}
+	});
+	const flushMoveThrottled = useMemo(() => throttle(flushMove, LIVE_UPDATE_THROTTLE), [flushMove]);
+
+	//#endregion
+
 	//#region Movement
 
-	const setPositionRaw = useEvent((newX: number, newY: number, newYOffset: number) => {
+	const queuePositionUpdate = useCallback((newX: number, newY: number, newYOffset: number) => {
 		if (movingDisabled)
 			return;
 
 		[newX, newY, newYOffset] = projectionResolver.fixupPosition([newX, newY, newYOffset]);
 
-		execute(CreateMoveCharacterAction({
+		pendingMove.current = {
+			...(pendingMove.current ?? {}),
 			x: newX,
 			y: newY,
 			yOffset: newYOffset,
-		}, characterState));
-	});
-	const setPositionThrottled = useMemo(() => throttle(setPositionRaw, LIVE_UPDATE_THROTTLE), [setPositionRaw]);
+		};
+		flushMoveThrottled();
+	}, [movingDisabled, projectionResolver, flushMoveThrottled]);
+
+	const queueRotationUpdate = useCallback((newRotation: CenteredDegrees) => {
+		if (rotationDisabled)
+			return;
+
+		pendingMove.current = {
+			...(pendingMove.current ?? {}),
+			rotation: newRotation,
+		};
+		flushMoveThrottled();
+	}, [rotationDisabled, flushMoveThrottled]);
 
 	const moveHitArea = useMemo(() => new PIXI.Rectangle(-MOVE_HANDLE_RADIUS, -MOVE_HANDLE_RADIUS, 2 * MOVE_HANDLE_RADIUS, 2 * MOVE_HANDLE_RADIUS), []);
 
@@ -147,13 +185,13 @@ export function RoomCharacterMovePoseTool({
 			const [newX, newY] = projectionResolver.inverseGivenZ(dragPointerEnd.x, dragPointerEnd.y - moveHandlesLocalY * scale, 0);
 
 			// We force y to be at least 1. This allows for creation of rooms where there are room items always in front of the character.
-			setPositionThrottled(newX, Math.max(newY, 1), yOffsetExtra);
+			queuePositionUpdate(newX, Math.max(newY, 1), yOffsetExtra);
 		} else if (pointerDownTarget.current === 'offset') {
 			const dragPointerEnd = event.getLocalPosition<PIXI.Point>(event.currentTarget.parent);
 
 			const newYOffset = moveHandlesY - dragPointerEnd.y;
 
-			setPositionThrottled(characterState.position.position[0], characterState.position.position[1], newYOffset);
+			queuePositionUpdate(characterState.position.position[0], characterState.position.position[1], newYOffset);
 		}
 	});
 
@@ -181,7 +219,7 @@ export function RoomCharacterMovePoseTool({
 				// Short click on the position handle ends the mode (works even if moving is blocked)
 				setRoomSceneMode({ mode: 'normal' });
 			} else if (pointerDownTarget.current === 'offset' && !movingDisabled) {
-				setPositionThrottled(characterState.position.position[0], characterState.position.position[1], 0);
+				queuePositionUpdate(characterState.position.position[0], characterState.position.position[1], 0);
 			}
 		}
 		pointerDown.current = null;
@@ -209,30 +247,14 @@ export function RoomCharacterMovePoseTool({
 
 	//#region Posing
 
-	const moveDirect = useCallback((params: MoveCharacterActionParams, originalCharacterState: AssetFrameworkCharacterState) => {
-		execute(CreateMoveCharacterAction(params, originalCharacterState));
-	}, [execute]);
-
-	// Pose updates from different sources (dragging bones, wheel stepping, buttons) are merged while waiting for the throttle,
-	// so a later update never replaces a still-pending update of a different field.
-	const pendingMove = useRef<MoveCharacterActionParams | null>(null);
-	const flushMove = useEvent(() => {
-		const pose = pendingMove.current;
-		pendingMove.current = null;
-		if (pose != null) {
-			moveDirect(pose, characterState);
-		}
-	});
-	const flushMoveThrottled = useMemo(() => throttle(flushMove, LIVE_UPDATE_THROTTLE), [flushMove]);
-	const move = useCallback((params: MoveCharacterActionParams) => {
+	const queuePoseUpdate = useCallback((poseChange: PartialAppearancePose) => {
 		// Never dispatch pose actions while posing is blocked
 		if (posingDisabled)
 			return;
 
 		pendingMove.current = {
 			...(pendingMove.current ?? {}),
-			...params,
-			pose: pendingMove.current?.pose != null ? MergePartialAppearancePoses(pendingMove.current.pose, params.pose) : params.pose,
+			pose: pendingMove.current?.pose != null ? MergePartialAppearancePoses(pendingMove.current.pose, poseChange) : poseChange,
 		};
 		flushMoveThrottled();
 	}, [posingDisabled, flushMoveThrottled]);
@@ -240,12 +262,12 @@ export function RoomCharacterMovePoseTool({
 	const stepLeftArmPosition = useCycleStepper(
 		ArmPoseSchema.options,
 		characterState.requestedPose.leftArm.position,
-		useCallback((armPosition) => move({ pose: { leftArm: { position: armPosition } } }), [move]),
+		useCallback((armPosition) => queuePoseUpdate({ leftArm: { position: armPosition } }), [queuePoseUpdate]),
 	);
 	const stepRightArmPosition = useCycleStepper(
 		ArmPoseSchema.options,
 		characterState.requestedPose.rightArm.position,
-		useCallback((armPosition) => move({ pose: { rightArm: { position: armPosition } } }), [move]),
+		useCallback((armPosition) => queuePoseUpdate({ rightArm: { position: armPosition } }), [queuePoseUpdate]),
 	);
 
 	//#endregion
@@ -255,9 +277,9 @@ export function RoomCharacterMovePoseTool({
 		alpha: posingDisabled ? 0.35 : 1,
 		eventMode: posingDisabled ? 'none' : 'passive',
 	} as const;
-	const moveWrapperProps = {
-		alpha: movingDisabled ? 0.35 : 1,
-		eventMode: movingDisabled ? 'none' : 'passive',
+	const rotationWrapperProps = {
+		alpha: rotationDisabled ? 0.35 : 1,
+		eventMode: rotationDisabled ? 'none' : 'passive',
 	} as const;
 
 	return (
@@ -269,13 +291,13 @@ export function RoomCharacterMovePoseTool({
 			tickerRef={ outerTickerRef }
 		>
 			{ /* Character rotation handle (outer frame) */ }
-			<Container { ...moveWrapperProps }>
+			<Container { ...rotationWrapperProps }>
 				<PosingToolIKRotationHandle
 					x={ pivot.x }
 					y={ 650 - yOffsetExtra }
 					characterState={ characterState }
 					projectionResolver={ projectionResolver }
-					setPose={ move }
+					setRotation={ queueRotationUpdate }
 				/>
 			</Container>
 
@@ -305,11 +327,9 @@ export function RoomCharacterMovePoseTool({
 									characterState={ characterState }
 									definition={ bone }
 									onRotate={ (newRotation) => {
-										move({
-											pose: {
-												bones: {
-													[bone.name]: newRotation,
-												},
+										queuePoseUpdate({
+											bones: {
+												[bone.name]: newRotation,
 											},
 										});
 									} }
@@ -322,7 +342,7 @@ export function RoomCharacterMovePoseTool({
 								key={ i }
 								ikHandle={ h }
 								characterState={ characterState }
-								setPose={ move }
+								setPose={ queuePoseUpdate }
 								disabled={ posingDisabled }
 							/>
 						))
@@ -332,10 +352,8 @@ export function RoomCharacterMovePoseTool({
 						radiusSmall={ TURN_AROUND_RADIUS.small }
 						radiusBig={ TURN_AROUND_RADIUS.big }
 						onClick={ useEvent(() => {
-							move({
-								pose: {
-									view: characterState.requestedPose.view === 'front' ? 'back' : 'front',
-								},
+							queuePoseUpdate({
+								view: characterState.requestedPose.view === 'front' ? 'back' : 'front',
 							});
 						}) }
 					/>
@@ -478,7 +496,7 @@ type PosingToolIKRotationHandleProps = {
 	y: number;
 	characterState: AssetFrameworkCharacterState;
 	projectionResolver: RoomProjectionResolver;
-	setPose: (params: MoveCharacterActionParams) => void;
+	setRotation: (newRotation: CenteredDegrees) => void;
 };
 
 /** A single inverse kinematics posing handle specially crafted for character rotation. */
@@ -487,7 +505,7 @@ function PosingToolIKRotationHandle({
 	y: handleY,
 	characterState,
 	projectionResolver,
-	setPose,
+	setRotation,
 }: PosingToolIKRotationHandleProps): ReactElement {
 	const hitAreaRadius = 25;
 	const hitArea = useMemo(() => new PIXI.Rectangle(-hitAreaRadius, -hitAreaRadius, 2 * hitAreaRadius, 2 * hitAreaRadius), [hitAreaRadius]);
@@ -529,7 +547,7 @@ function PosingToolIKRotationHandle({
 			resultRotation = NormalizeCenteredDegrees(Math.round(resultRotation * 10) / 10);
 		}
 
-		setPose({ rotation: NormalizeCenteredDegrees(resultRotation) });
+		setRotation(NormalizeCenteredDegrees(resultRotation));
 	});
 
 	const onDragStart = useCallback((event: PIXI.FederatedPointerEvent) => {
@@ -564,7 +582,7 @@ function PosingToolIKRotationHandle({
 			Date.now() < pointerDown.current + CHARACTER_WAIT_DRAG_THRESHOLD
 		) {
 			// Reset on short click
-			setPose({ rotation: 0 });
+			setRotation(0);
 		}
 		pointerDown.current = null;
 		wheelUsedDuringPress.current = false;
@@ -634,7 +652,7 @@ function PosingToolIKRotationHandle({
 type PosingToolIKHandleProps = {
 	ikHandle: Immutable<InversePosingHandle>;
 	characterState: AssetFrameworkCharacterState;
-	setPose: (params: MoveCharacterActionParams) => void;
+	setPose: (poseChange: PartialAppearancePose) => void;
 	/** Posing is blocked: the handle must not react to the mouse wheel (and must not capture it) */
 	disabled?: boolean;
 };
@@ -668,7 +686,7 @@ function PosingToolIKHandle({
 	const stepRotation = useCycleStepper(
 		ArmRotationSchema.options,
 		characterState.requestedPose[armKey].rotation,
-		useCallback((armRotation) => setPose({ pose: { [armKey]: { rotation: armRotation } } }), [armKey, setPose]),
+		useCallback((armRotation) => setPose({ [armKey]: { rotation: armRotation } }), [armKey, setPose]),
 	);
 
 	// Works while hovering the handle, and also while holding/dragging it (but never while posing is blocked)
@@ -705,7 +723,7 @@ function PosingToolIKHandle({
 		for (let i = 0; i < bones.length; i++) {
 			newRotation[bones[i].name] = result[i];
 		}
-		setPose({ pose: { bones: newRotation } });
+		setPose({ bones: newRotation });
 	});
 
 	const onDragStart = useCallback((event: PIXI.FederatedPointerEvent) => {
@@ -749,7 +767,7 @@ function PosingToolIKHandle({
 				for (const b of bones) {
 					newRotation[b.name] = 0;
 				}
-				setPose({ pose: { bones: newRotation } });
+				setPose({ bones: newRotation });
 			}
 		}
 		pointerDown.current = null;
@@ -848,10 +866,8 @@ function PosingToolIKHandle({
 								actualValue={ characterState.actualPose[ikHandle.style === 'hand-left' ? 'leftArm' : 'rightArm'].rotation }
 								onChange={ (newValue) => {
 									setPose({
-										pose: {
-											[ikHandle.style === 'hand-left' ? 'leftArm' : 'rightArm']: {
-												rotation: newValue,
-											},
+										[ikHandle.style === 'hand-left' ? 'leftArm' : 'rightArm']: {
+											rotation: newValue,
 										},
 									});
 								} }
@@ -866,10 +882,8 @@ function PosingToolIKHandle({
 								centerValue={ 1 }
 								onChange={ (newValue) => {
 									setPose({
-										pose: {
-											[ikHandle.style === 'hand-left' ? 'leftArm' : 'rightArm']: {
-												fingers: newValue,
-											},
+										[ikHandle.style === 'hand-left' ? 'leftArm' : 'rightArm']: {
+											fingers: newValue,
 										},
 									});
 								} }

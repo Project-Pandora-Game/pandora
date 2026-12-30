@@ -1,4 +1,4 @@
-import { Assert, AssertNotNullable, CHARACTER_SETTINGS_DEFAULT, CompareSpaceRoles, GenerateInitialRoomPosition, ICharacterRoomData, ParseNotNullable, type AssetFrameworkCharacterState, type AssetFrameworkGlobalState } from 'pandora-common';
+import { Assert, AssertNotNullable, CHARACTER_SETTINGS_DEFAULT, CompareSpaceRoles, ICharacterRoomData, type AssetFrameworkCharacterState, type AssetFrameworkGlobalState } from 'pandora-common';
 import React, {
 	ReactElement, useCallback,
 	useId,
@@ -434,7 +434,7 @@ function DeviceOverlaySelector(): ReactElement {
 	);
 }
 
-function DisplayRoomsGrid({ playerState, globalState }: {
+function DisplayRoomsGrid({ player, playerState, globalState }: {
 	player: PlayerCharacter;
 	playerState: AssetFrameworkCharacterState;
 	characters: readonly Character<ICharacterRoomData>[];
@@ -468,10 +468,6 @@ function DisplayRoomsGrid({ playerState, globalState }: {
 						const previewSizeX = Math.ceil(previewScale * room.roomBackground.imageSize[0]);
 						const previewSizeY = Math.ceil(previewScale * room.roomBackground.imageSize[1]);
 
-						const avoid = Array.from(globalState.characters.values())
-							.filter((c) => c.id !== playerState.id && c.currentRoom === room.id)
-							.map((c) => c.position.position);
-
 						return (
 							<SelectionIndicator
 								key={ room.id }
@@ -488,14 +484,9 @@ function DisplayRoomsGrid({ playerState, globalState }: {
 									disabled={ playerState.currentRoom === room.id || playerState.position.following != null }
 									title={ 'Move to ' + (room.name || room.id) }
 									action={ {
-										type: 'moveCharacter',
-										target: { type: 'character', characterId: playerState.id },
-										moveTo: {
-											type: 'normal',
-											room: room.id,
-											position: GenerateInitialRoomPosition(room, room.getLinkToRoom(playerRoom, true)?.direction, avoid),
-											rotation: playerState.position.rotation,
-										},
+										type: 'moveCharacter2',
+										target: player.actionSelector,
+										room: room.id,
 									} }
 								>
 									<GraphicsSceneBackgroundRenderer
@@ -525,7 +516,7 @@ function DisplayRoomsGrid({ playerState, globalState }: {
 	);
 }
 
-function DisplayRooms({ playerState, characters, globalState }: {
+function DisplayRooms({ player, playerState, characters, globalState }: {
 	player: PlayerCharacter;
 	playerState: AssetFrameworkCharacterState;
 	characters: readonly Character<ICharacterRoomData>[];
@@ -540,7 +531,6 @@ function DisplayRooms({ playerState, characters, globalState }: {
 				useMemo(() => {
 					const result: ReactElement[] = [];
 					const seenCharacters = new Set<Character<ICharacterRoomData>>();
-					const playerRoom = ParseNotNullable(globalState.space.getRoom(playerState.currentRoom));
 
 					if (globalState.space.rooms.length > 1) {
 						const sortedRooms = globalState.space.rooms.toSorted((a, b) => {
@@ -557,10 +547,6 @@ function DisplayRooms({ playerState, characters, globalState }: {
 							const isEmpty = !Array.from(globalState.characters.values())
 								.some((c) => c.currentRoom === room.id);
 
-							const avoid = Array.from(globalState.characters.values())
-								.filter((c) => c.id !== playerState.id && c.currentRoom === room.id)
-								.map((c) => c.position.position);
-
 							(isEmpty ? emptyRooms : result).push(
 								<fieldset key={ room.id } className='room'>
 									<legend><span>{ room.name || room.id }</span></legend>
@@ -569,14 +555,9 @@ function DisplayRooms({ playerState, characters, globalState }: {
 											<Row alignX='end'>
 												<GameLogicActionButton
 													action={ {
-														type: 'moveCharacter',
-														target: { type: 'character', characterId: playerState.id },
-														moveTo: {
-															type: 'normal',
-															room: room.id,
-															position: GenerateInitialRoomPosition(room, room.getLinkToRoom(playerRoom, true)?.direction, avoid),
-															rotation: playerState.position.rotation,
-														},
+														type: 'moveCharacter2',
+														target: player.actionSelector,
+														room: room.id,
 													} }
 													disabled={ playerState.position.following != null }
 													className='slim'
@@ -631,7 +612,7 @@ function DisplayRooms({ playerState, characters, globalState }: {
 					}
 
 					return result;
-				}, [globalState, playerState, sortedCharacters])
+				}, [player, globalState, playerState, sortedCharacters])
 			}
 		</div>
 	);
@@ -695,10 +676,6 @@ function DisplayCharacter({ char, globalState }: {
 
 	if (data.onlineStatus === 'offline' && !listOfflineCharacters)
 		return null;
-
-	const avoid = Array.from(globalState.characters.values())
-		.filter((c) => c.id !== char.id && c.currentRoom === playerRoomId)
-		.map((c) => c.position.position);
 
 	return (
 		<fieldset className='character'>
@@ -781,14 +758,9 @@ function DisplayCharacter({ char, globalState }: {
 					{ (state != null && playerRoom != null && state.currentRoom !== playerRoom.id) ? (
 						<GameLogicActionButton
 							action={ {
-								type: 'moveCharacter',
-								target: { type: 'character', characterId: char.id },
-								moveTo: {
-									type: 'normal',
-									room: playerRoom.id,
-									position: GenerateInitialRoomPosition(playerRoom, playerRoom.getLinkToRoom(globalState.space.getRoom(state.currentRoom), true)?.direction, avoid),
-									rotation: state.position.rotation,
-								},
+								type: 'moveCharacter2',
+								target: char.actionSelector,
+								room: playerRoom.id,
 							} }
 							disabled={ state.position.following != null }
 							className='slim'

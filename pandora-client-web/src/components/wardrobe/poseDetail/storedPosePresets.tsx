@@ -11,7 +11,6 @@ import {
 	type AssetFrameworkPosePreset,
 	type AssetFrameworkPosePresetWithId,
 } from 'pandora-common';
-import type { MoveCharacterActionParams } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import React, { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import { toast } from 'react-toastify';
 import { useAssetManager } from '../../../assets/assetManager.tsx';
@@ -34,13 +33,13 @@ import { DraggableDialog } from '../../dialog/dialog.tsx';
 import { ExportDialog, type ExportDialogTarget } from '../../exportImport/exportDialog.tsx';
 import { ImportDialog } from '../../exportImport/importDialog.tsx';
 import { FixupStoredPosePreset, StoredPosePresets } from './customPosePresetStorage.ts';
-import { PoseButton } from './poseButton.tsx';
+import { PoseButton, type PosePresetMoveActionParams } from './poseButton.tsx';
 import { PosePresetEditTable } from './posePresetEdit.tsx';
 import { GeneratePosePreview } from './posePreview.tsx';
 import './storedPosePresets.scss';
 
 type WardrobeStoredPosePresetsProps = {
-	setPose: (params: MoveCharacterActionParams) => void;
+	setPose: (params: PosePresetMoveActionParams) => void;
 	characterState: AssetFrameworkCharacterState;
 };
 

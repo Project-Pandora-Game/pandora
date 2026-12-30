@@ -1,18 +1,16 @@
 import classNames from 'classnames';
 import { nanoid } from 'nanoid';
 import { AssetFrameworkPosePresetSchema, type AssetFrameworkPosePreset } from 'pandora-common';
-import { CreateMoveCharacterAction, type MoveCharacterActionParams } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import { useCallback, useState, type ReactElement } from 'react';
 import bodyIcon from '../../../assets/icons/body.svg';
 import diskIcon from '../../../assets/icons/disk.svg';
 import exportIcon from '../../../assets/icons/export.svg';
-import { useEvent } from '../../../common/useEvent.ts';
 import { Button } from '../../../components/common/button/button.tsx';
 import { Column, Row } from '../../../components/common/container/container.tsx';
 import { DraggableDialog } from '../../../components/dialog/dialog.tsx';
 import { usePlayerState } from '../../../components/gameContext/playerContextProvider.tsx';
 import { FixupStoredPosePreset } from '../../../components/wardrobe/poseDetail/customPosePresetStorage.ts';
-import { PoseButton } from '../../../components/wardrobe/poseDetail/poseButton.tsx';
+import { PoseButton, type PosePresetMoveActionParams } from '../../../components/wardrobe/poseDetail/poseButton.tsx';
 import { PosePresetEditTable } from '../../../components/wardrobe/poseDetail/posePresetEdit.tsx';
 import { PosePresetExportDialog, useSavedPosePresetsProvider } from '../../../components/wardrobe/poseDetail/storedPosePresets.tsx';
 import { useWardrobeExecuteCallback } from '../../../components/wardrobe/wardrobeActionContext.tsx';
@@ -69,7 +67,7 @@ function PosePresetEmbedDialog({ data, close }: {
 	data: AssetFrameworkPosePreset;
 	close: () => void;
 }) {
-	const { playerState } = usePlayerState();
+	const { player, playerState } = usePlayerState();
 	const { stored: customPosePresets, save: updateCustomPosePresets } = useSavedPosePresetsProvider();
 
 	const [exporting, setExporting] = useState(false);
@@ -93,9 +91,13 @@ function PosePresetEmbedDialog({ data, close }: {
 	}, [customPosePresets, updateCustomPosePresets, data, close]);
 
 	const [execute] = useWardrobeExecuteCallback();
-	const setPoseDirect = useEvent((params: MoveCharacterActionParams) => {
-		execute(CreateMoveCharacterAction(params, playerState));
-	});
+	const setPoseDirect = useCallback((params: PosePresetMoveActionParams) => {
+		execute({
+			...params,
+			type: 'moveCharacter2',
+			target: player.actionSelector,
+		});
+	}, [execute, player]);
 
 	if (exporting) {
 		return (

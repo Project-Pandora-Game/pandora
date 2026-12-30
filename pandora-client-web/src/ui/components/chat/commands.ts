@@ -1,7 +1,6 @@
 import { capitalize } from 'lodash-es';
 import { AccountId, AccountIdSchema, AssertNever, ChatTypeDetails, CommandSelectorEnum, CommandStepProcessor, FilterItemType, IChatType, LONGDESC_RAW, LONGDESC_THIRD_PERSON, LONGDESC_TOGGLE_MODE, type ChatCharacterFullStatus } from 'pandora-common';
 import { ItemModuleTyped } from 'pandora-common/assets/modules/typed';
-import { CreateMoveCharacterAction } from 'pandora-common/gameLogic/actionLogic/actions/moveCharacter';
 import type { IClientDirectoryArgument, IClientDirectoryNormalResult } from 'pandora-common/networking/api/directory_client';
 import { toast } from 'react-toastify';
 import { AccountContactChangeHandleResult } from '../../../components/accountContacts/accountContactContext.ts';
@@ -427,11 +426,13 @@ export const COMMANDS: readonly IClientCommand<ICommandExecutionContextClient>[]
 				if (!playerState)
 					return false;
 
-				return CommandDoGameAction(gameState, CreateMoveCharacterAction({
+				return CommandDoGameAction(gameState, {
+					type: 'moveCharacter2',
+					target: player.actionSelector,
 					pose: {
 						view: playerState.requestedPose.view === 'front' ? 'back' : 'front',
 					},
-				}, playerState));
+				});
 			}),
 	},
 	{
@@ -441,17 +442,15 @@ export const COMMANDS: readonly IClientCommand<ICommandExecutionContextClient>[]
 		usage: '',
 		handler: CreateClientCommand()
 			.handler(({ gameState, player }) => {
-				const playerState = gameState.globalState.currentState.characters.get(player.id);
-				if (!playerState)
-					return false;
-
-				return CommandDoGameAction(gameState, CreateMoveCharacterAction({
+				return CommandDoGameAction(gameState, {
+					type: 'moveCharacter2',
+					target: player.actionSelector,
 					pose: {
 						legs: {
 							pose: 'standing',
 						},
 					},
-				}, playerState));
+				});
 			}),
 	},
 	{
@@ -461,17 +460,15 @@ export const COMMANDS: readonly IClientCommand<ICommandExecutionContextClient>[]
 		usage: '',
 		handler: CreateClientCommand()
 			.handler(({ gameState, player }) => {
-				const playerState = gameState.globalState.currentState.characters.get(player.id);
-				if (!playerState)
-					return false;
-
-				return CommandDoGameAction(gameState, CreateMoveCharacterAction({
+				return CommandDoGameAction(gameState, {
+					type: 'moveCharacter2',
+					target: player.actionSelector,
 					pose: {
 						legs: {
 							pose: 'kneeling',
 						},
 					},
-				}, playerState));
+				});
 			}),
 	},
 	{
@@ -481,17 +478,15 @@ export const COMMANDS: readonly IClientCommand<ICommandExecutionContextClient>[]
 		usage: '',
 		handler: CreateClientCommand()
 			.handler(({ gameState, player }) => {
-				const playerState = gameState.globalState.currentState.characters.get(player.id);
-				if (!playerState)
-					return false;
-
-				return CommandDoGameAction(gameState, CreateMoveCharacterAction({
+				return CommandDoGameAction(gameState, {
+					type: 'moveCharacter2',
+					target: player.actionSelector,
 					pose: {
 						legs: {
 							pose: 'sitting',
 						},
 					},
-				}, playerState));
+				});
 			}),
 	},
 	//#endregion

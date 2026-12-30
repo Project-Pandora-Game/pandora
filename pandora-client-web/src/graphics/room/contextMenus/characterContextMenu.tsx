@@ -627,17 +627,13 @@ function CharacterFollowDialog(): ReactElement {
 	}
 
 	const action = useMemo((): AppearanceAction => ({
-		type: 'moveCharacter',
+		type: 'moveCharacter2',
 		target: {
 			type: 'character',
 			characterId: playerFollows ? playerState.id : characterState.id,
 		},
-		moveTo: {
-			type: 'normal',
-			room: (playerFollows ? characterState : playerState).currentRoom,
-			position: (playerFollows ? playerState : characterState).position.position,
-			following: followData,
-		},
+		room: (playerFollows ? characterState : playerState).currentRoom,
+		following: followData,
 	}), [followData, playerFollows, characterState, playerState]);
 
 	return (
@@ -819,11 +815,9 @@ function CharacterStopFollowButton({ characterState, close }: {
 	close: () => void;
 }): ReactElement {
 	const action = useMemo((): AppearanceAction => ({
-		type: 'moveCharacter',
+		type: 'moveCharacter2',
 		target: { type: 'character', characterId: characterState.id },
-		moveTo: produce(characterState.position, (d) => {
-			delete d.following;
-		}),
+		following: null,
 	}), [characterState]);
 	const checkResult = useStaggeredAppearanceActionResult(action, { immediate: true });
 	const available = checkResult != null && checkResult.valid;

@@ -89,7 +89,6 @@ export const RoomCharacterInteractive = memo(function RoomCharacterInteractiveIm
 	visionFilters,
 }: RoomCharacterInteractiveProps): ReactElement | null {
 	const [execute] = useWardrobeExecuteCallback({ allowMultipleSimultaneousExecutions: true });
-	const id = characterState.id;
 	const confirm = useConfirmDialog();
 
 	const {
@@ -117,18 +116,15 @@ export const RoomCharacterInteractive = memo(function RoomCharacterInteractiveIm
 			return;
 		}
 
+		let newYOffset;
+		[newX, newY, newYOffset] = projectionResolver.fixupPosition([newX, newY, yOffsetExtra]);
+
 		const action: AppearanceAction = {
-			type: 'moveCharacter',
-			target: {
-				type: 'character',
-				characterId: id,
-			},
-			moveTo: {
-				type: 'normal',
-				room: characterState.currentRoom,
-				position: projectionResolver.fixupPosition([newX, newY, yOffsetExtra]),
-				following: characterState.position.following,
-			},
+			type: 'moveCharacter2',
+			target: character.actionSelector,
+			x: newX,
+			y: newY,
+			yOffset: newYOffset,
 		};
 
 		Promise.resolve()

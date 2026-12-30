@@ -1,4 +1,4 @@
-import { CloneDeepMutable, CommandSelectorNamedValue, CommandSelectorNumber, type CommandRunner, type IEmpty } from 'pandora-common';
+import { CommandSelectorNamedValue, CommandSelectorNumber, type CommandRunner, type IEmpty } from 'pandora-common';
 import { CommandDoGameAction } from '../commandHelpers/gameAction.tsx';
 import { CommandSelectorCharacter, CreateClientCommand } from '../commandsHelpers.ts';
 import type { IClientCommand, ICommandExecutionContextClient } from '../commandsProcessor.ts';
@@ -24,26 +24,22 @@ function MakeLeadFollowHandler(type: 'lead' | 'follow'): CommandRunner<ICommandE
 							return false;
 
 						return CommandDoGameAction(gameState, {
-							type: 'moveCharacter',
+							type: 'moveCharacter2',
 							target: { type: 'character', characterId: follower.id },
-							moveTo: {
-								type: 'normal',
-								room: target.currentRoom,
-								position: CloneDeepMutable(follower.position.position),
-								following: {
-									followType: 'relativeLock',
-									target: target.id,
-									delta: [
-										x ?? (follower.position.position[0] - target.position.position[0]),
-										y ?? (follower.position.position[1] - target.position.position[1]),
-										offset ?? (follower.position.position[2] - target.position.position[2]),
-									],
-									rotation:
-										(lock_rotation ?? true) ? {
-											sameRotation: follower.actualPose.view === target.actualPose.view,
-											currentTargetView: target.actualPose.view,
-										} : undefined,
-								},
+							room: target.currentRoom,
+							following: {
+								followType: 'relativeLock',
+								target: target.id,
+								delta: [
+									x ?? (follower.position.position[0] - target.position.position[0]),
+									y ?? (follower.position.position[1] - target.position.position[1]),
+									offset ?? (follower.position.position[2] - target.position.position[2]),
+								],
+								rotation:
+									(lock_rotation ?? true) ? {
+										sameRotation: follower.actualPose.view === target.actualPose.view,
+										currentTargetView: target.actualPose.view,
+									} : undefined,
 							},
 						});
 					}),
@@ -59,21 +55,17 @@ function MakeLeadFollowHandler(type: 'lead' | 'follow'): CommandRunner<ICommandE
 							return false;
 
 						return CommandDoGameAction(gameState, {
-							type: 'moveCharacter',
+							type: 'moveCharacter2',
 							target: { type: 'character', characterId: follower.id },
-							moveTo: {
-								type: 'normal',
-								room: target.currentRoom,
-								position: CloneDeepMutable(follower.position.position),
-								following: {
-									followType: 'leash',
-									target: target.id,
-									distance: distance ?? Math.ceil(Math.hypot(
-										(follower.position.position[0] - target.position.position[0]),
-										(follower.position.position[1] - target.position.position[1]),
-										(follower.position.position[2] - target.position.position[2]),
-									)),
-								},
+							room: target.currentRoom,
+							following: {
+								followType: 'leash',
+								target: target.id,
+								distance: distance ?? Math.ceil(Math.hypot(
+									(follower.position.position[0] - target.position.position[0]),
+									(follower.position.position[1] - target.position.position[1]),
+									(follower.position.position[2] - target.position.position[2]),
+								)),
 							},
 						});
 					}),
@@ -116,14 +108,9 @@ export const COMMAND_STOPFOLLOW: IClientCommand<ICommandExecutionContextClient> 
 			}
 
 			return CommandDoGameAction(gameState, {
-				type: 'moveCharacter',
-				target: { type: 'character', characterId: target.id },
-				moveTo: {
-					type: 'normal',
-					room: target.currentRoom,
-					position: CloneDeepMutable(target.position.position),
-					following: undefined,
-				},
+				type: 'moveCharacter2',
+				target: character.actionSelector,
+				following: null,
 			});
 		}),
 };

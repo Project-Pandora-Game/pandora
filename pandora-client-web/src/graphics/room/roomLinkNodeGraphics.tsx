@@ -1,6 +1,6 @@
 import { produce } from 'immer';
 import { max, min, throttle } from 'lodash-es';
-import { AssertNotNullable, GenerateInitialRoomPosition, ROOM_NODE_RADIUS, SpaceRoomLayoutNeighborRoomCoordinates, type AssetFrameworkGlobalState, type AssetFrameworkRoomState, type CardinalDirection, type RoomProjectionResolver } from 'pandora-common';
+import { AssertNotNullable, ROOM_NODE_RADIUS, SpaceRoomLayoutNeighborRoomCoordinates, type AssetFrameworkGlobalState, type AssetFrameworkRoomState, type CardinalDirection, type RoomProjectionResolver } from 'pandora-common';
 import * as PIXI from 'pixi.js';
 import { useCallback, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useEvent } from '../../common/useEvent.ts';
@@ -224,18 +224,10 @@ export function RoomLinkNodeGraphics({ projectionResolver, cardinalDirection, gl
 				if (character == null || character.position.following != null)
 					return;
 
-				const avoid = Array.from(globalState.characters.values())
-					.filter((c) => c.id !== playerId && c.currentRoom === neighborRoom.id)
-					.map((c) => c.position.position);
-
 				execute({
-					type: 'moveCharacter',
+					type: 'moveCharacter2',
 					target: { type: 'character', characterId: playerId },
-					moveTo: {
-						type: 'normal',
-						room: neighborRoom.id,
-						position: GenerateInitialRoomPosition(neighborRoom, neighborRoom.getLinkToRoom(room, true)?.direction, avoid),
-					},
+					room: neighborRoom.id,
 				});
 			}
 		}

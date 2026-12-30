@@ -15,6 +15,7 @@ import {
 	type Item,
 	type ItemContainerPath,
 	type ItemId,
+	type RoomId,
 } from 'pandora-common';
 import { ReactElement } from 'react';
 import { useAssetManager } from '../../../assets/assetManager.tsx';
@@ -43,10 +44,8 @@ export function DescribeGameLogicAction({ action, ...props }: DescribeGameLogicA
 			return <DescribeGameLogicActionDelete action={ action } { ...props } />;
 		case 'transfer':
 			return <DescribeGameLogicActionTransfer action={ action } { ...props } />;
-		case 'moveCharacter':
+		case 'moveCharacter2':
 			return <DescribeGameLogicActionMoveCharacter action={ action } { ...props } />;
-		case 'pose':
-			return <DescribeGameLogicActionPose action={ action } { ...props } />;
 		case 'body':
 			return <DescribeGameLogicActionBody action={ action } { ...props } />;
 		case 'moveItem':
@@ -131,12 +130,29 @@ function DescribeGameLogicActionTransfer({ action, globalState }: DescribeGameLo
 	);
 }
 
-function DescribeGameLogicActionMoveCharacter({ action }: DescribeGameLogicActionProps<'moveCharacter'>): ReactElement {
-	return <>Move <DescribeSpaceCharacter id={ action.target.characterId } form='normal' />.</>;
-}
-
-function DescribeGameLogicActionPose({ action }: DescribeGameLogicActionProps<'pose'>): ReactElement {
-	return <>Change <DescribeSpaceCharacter id={ action.target } form='possessive' /> pose.</>;
+function DescribeGameLogicActionMoveCharacter({ action, globalState }: DescribeGameLogicActionProps<'moveCharacter2'>): ReactElement {
+	if (action.following !== undefined) {
+		// Follow changes have highest priority, as they can imply change in anything else
+		if (action.following != null) {
+			return <>Make <DescribeSpaceCharacter id={ action.target.characterId } form='normal' /> to follow <DescribeSpaceCharacter id={ action.following.target } form='normal' />.</>;
+		} else {
+			return <>Stop <DescribeSpaceCharacter id={ action.target.characterId } form='possessive' /> following.</>;
+		}
+	} else if (action.room != null) {
+		// Room change has the next priority, as changing room changes what position means in the first place
+		return <>Move <DescribeSpaceCharacter id={ action.target.characterId } form='normal' /> to room "<DescribeRoom id={ action.room } globalState={ globalState } />".</>;
+	} else if (action.x != null || action.y != null || action.yOffset != null || action.rotation != null) {
+		// Rotation is considered movement
+		if (action.pose != null) {
+			return <>Move and pose <DescribeSpaceCharacter id={ action.target.characterId } form='normal' />.</>;
+		} else {
+			return <>Move <DescribeSpaceCharacter id={ action.target.characterId } form='normal' />.</>;
+		}
+	} else if (action.pose != null) {
+		return <>Change <DescribeSpaceCharacter id={ action.target.characterId } form='possessive' /> pose.</>;
+	}
+	// Technically valid, but should not happen
+	return <>Move or pose <DescribeSpaceCharacter id={ action.target.characterId } form='normal' />.</>;
 }
 
 function DescribeGameLogicActionBody({ action }: DescribeGameLogicActionProps<'body'>): ReactElement {
@@ -476,6 +492,25 @@ export function DescribeContainer({ target, container, globalState }: {
 	}
 
 	return <>[TODO]</>;
+}
+
+export function DescribeRoom({ id, globalState, form = 'normal' }: {
+	id: RoomId;
+	globalState: AssetFrameworkGlobalState;
+	form?: 'normal' | 'possessive';
+}): ReactElement {
+	const room = globalState.space.getRoom(id);
+
+	const name = room?.displayName ?? id;
+
+	switch (form) {
+		case 'normal':
+			return <span title={ id }>{ name }</span>;
+		case 'possessive':
+			return <span title={ id }>{ name }'s</span>;
+	}
+
+	AssertNever(form);
 }
 
 export function DescribeSpaceCharacter({ id, form = 'normal' }: {

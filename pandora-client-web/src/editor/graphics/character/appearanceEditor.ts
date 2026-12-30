@@ -5,6 +5,7 @@ import {
 	AppearanceAction,
 	AppearanceActionProcessingContext,
 	ApplyAction,
+	AssertNever,
 	AssertNotNullable,
 	Asset,
 	ASSET_PREFERENCES_DEFAULT,
@@ -19,7 +20,7 @@ import {
 	ICharacterRoomData,
 	ItemId,
 	TypedEventEmitter,
-	type ActionTargetSelector,
+	type ActionCharacterSelector,
 	type AssetFrameworkGlobalState,
 	type ICharacterPrivateData,
 } from 'pandora-common';
@@ -65,11 +66,22 @@ export class AppearanceEditor extends CharacterAppearance {
 		if (definition == null)
 			throw new Error(`Attempt to get pose for unknown bone: ${bone}`);
 
-		return this.editorDoAction({
-			type: this.assetManager.getBoneByName(bone).type,
-			target: this.id,
-			bones: { [bone]: value },
-		});
+		if (definition.type === 'pose') {
+			return this.editorDoAction({
+				type: 'moveCharacter2',
+				target: { type: 'character', characterId: this.id },
+				pose: { bones: { [bone]: value } },
+			});
+		} else if (definition.type === 'body') {
+			return this.editorDoAction({
+				type: 'body',
+				target: this.id,
+				bones: { [bone]: value },
+			});
+		} else {
+			AssertNever(definition.type);
+		}
+
 	}
 
 	public addItem(asset: Asset, context: EditorActionContext = {}): boolean {
@@ -117,9 +129,9 @@ export class AppearanceEditor extends CharacterAppearance {
 
 	public setView(view: CharacterView, context: EditorActionContext = {}): boolean {
 		return this.editorDoAction({
-			type: 'pose',
-			target: this.id,
-			view,
+			type: 'moveCharacter2',
+			target: { type: 'character', characterId: this.id },
+			pose: { view },
 		}, context);
 	}
 }
@@ -130,7 +142,7 @@ export class EditorCharacter extends TypedEventEmitter<CharacterEvents<ICharacte
 	public readonly type = 'character';
 	public readonly id = EDITOR_CHARACTER_ID;
 	public readonly name = 'Editor character';
-	public readonly actionSelector: ActionTargetSelector;
+	public readonly actionSelector: ActionCharacterSelector;
 
 	public readonly editor: Editor;
 	protected readonly logger = GetLogger('EditorCharacter');
@@ -141,7 +153,7 @@ export class EditorCharacter extends TypedEventEmitter<CharacterEvents<ICharacte
 	constructor(editor: Editor) {
 		super();
 		this.editor = editor;
-		this.actionSelector = freeze<ActionTargetSelector>({ type: 'character', characterId: this.id }, true);
+		this.actionSelector = freeze<ActionCharacterSelector>({ type: 'character', characterId: this.id }, true);
 		this.data = {
 			id: this.id,
 			accountId: 1,

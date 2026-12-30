@@ -427,9 +427,11 @@ export const COMMANDS: readonly IClientCommand<ICommandExecutionContextClient>[]
 					return false;
 
 				return CommandDoGameAction(gameState, {
-					type: 'pose',
-					target: player.data.id,
-					view: playerState.requestedPose.view === 'front' ? 'back' : 'front',
+					type: 'moveCharacter2',
+					target: player.actionSelector,
+					pose: {
+						view: playerState.requestedPose.view === 'front' ? 'back' : 'front',
+					},
 				});
 			}),
 	},
@@ -440,15 +442,13 @@ export const COMMANDS: readonly IClientCommand<ICommandExecutionContextClient>[]
 		usage: '',
 		handler: CreateClientCommand()
 			.handler(({ gameState, player }) => {
-				const playerState = gameState.globalState.currentState.characters.get(player.id);
-				if (!playerState)
-					return false;
-
 				return CommandDoGameAction(gameState, {
-					type: 'pose',
-					target: player.data.id,
-					legs: {
-						pose: 'standing',
+					type: 'moveCharacter2',
+					target: player.actionSelector,
+					pose: {
+						legs: {
+							pose: 'standing',
+						},
 					},
 				});
 			}),
@@ -460,15 +460,13 @@ export const COMMANDS: readonly IClientCommand<ICommandExecutionContextClient>[]
 		usage: '',
 		handler: CreateClientCommand()
 			.handler(({ gameState, player }) => {
-				const playerState = gameState.globalState.currentState.characters.get(player.id);
-				if (!playerState)
-					return false;
-
 				return CommandDoGameAction(gameState, {
-					type: 'pose',
-					target: player.data.id,
-					legs: {
-						pose: 'kneeling',
+					type: 'moveCharacter2',
+					target: player.actionSelector,
+					pose: {
+						legs: {
+							pose: 'kneeling',
+						},
 					},
 				});
 			}),
@@ -480,15 +478,13 @@ export const COMMANDS: readonly IClientCommand<ICommandExecutionContextClient>[]
 		usage: '',
 		handler: CreateClientCommand()
 			.handler(({ gameState, player }) => {
-				const playerState = gameState.globalState.currentState.characters.get(player.id);
-				if (!playerState)
-					return false;
-
 				return CommandDoGameAction(gameState, {
-					type: 'pose',
-					target: player.data.id,
-					legs: {
-						pose: 'sitting',
+					type: 'moveCharacter2',
+					target: player.actionSelector,
+					pose: {
+						legs: {
+							pose: 'sitting',
+						},
 					},
 				});
 			}),

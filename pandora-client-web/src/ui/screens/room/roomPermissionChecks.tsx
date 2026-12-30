@@ -80,11 +80,56 @@ export function useCanMoveCharacter(target: Character | null): 'allowed' | 'forb
 		if (targetState == null)
 			return null;
 
+		// Test against noop change, as that still runs permission checks while preserving caches during validity checks
+		const [x, y, yOffset] = targetState.position.position;
+
 		return {
-			type: 'moveCharacter',
-			target: { type: 'character', characterId: target.id },
+			type: 'moveCharacter2',
+			target: target.actionSelector,
+			x,
+			y,
+			yOffset,
+		};
+	}, [target, globalState]);
+	const checkResult = useStaggeredAppearanceActionResult(action, { immediate: true });
+
+	return useMemo((): 'allowed' | 'forbidden' | 'prompt' | null => {
+		if (target == null)
+			return 'forbidden';
+
+		if (checkResult == null)
+			return null;
+
+		if (checkResult.valid)
+			return 'allowed';
+
+		if (checkResult.prompt != null)
+			return 'prompt';
+
+		return 'forbidden';
+	}, [checkResult, target]);
+}
+
+/**
+ * Checks if player can rotate the target character.
+ * @param target - The character to rotate. If `null` is used, the check always fails.
+ * @returns `allowed` if allowed, `forbidden` if not allowed and permission cannot be requested, `prompt` if posing will result in a prompt. Returns `null` if check didn't complete yet
+ */
+export function useCanRotateCharacter(target: Character | null): 'allowed' | 'forbidden' | 'prompt' | null {
+	const globalState = useGlobalState(useGameStateOptional());
+	const action = useMemo((): AppearanceAction | null => {
+		if (target == null || globalState == null)
+			return null;
+
+		const targetState = globalState.getCharacterState(target.id);
+		if (targetState == null)
+			return null;
+
+		return {
+			type: 'moveCharacter2',
+			target: target.actionSelector,
 			// Test against noop change, as that still runs permission checks while preserving caches during validity checks
-			moveTo: targetState.position,
+			rotation: targetState.position.rotation,
 		};
 	}, [target, globalState]);
 	const checkResult = useStaggeredAppearanceActionResult(action, { immediate: true });
@@ -113,8 +158,9 @@ export function useCanMoveCharacter(target: Character | null): 'allowed' | 'forb
  */
 export function useCanPoseCharacter(target: Character | null): 'allowed' | 'forbidden' | 'prompt' | null {
 	const action = useMemo((): AppearanceAction | null => target != null ? ({
-		type: 'pose',
-		target: target.id,
+		type: 'moveCharacter2',
+		target: target.actionSelector,
+		pose: {}, // Empty pose change runs permission checks too
 	}) : null, [target]);
 	const checkResult = useStaggeredAppearanceActionResult(action, { immediate: true });
 

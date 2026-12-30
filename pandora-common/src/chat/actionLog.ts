@@ -7,11 +7,10 @@ import { Assert } from '../utility/misc.ts';
 import { ChatReceivedMessageBaseSchema, IChatMessageActionTargetCharacterSchema, type IChatMessageActionTargetCharacter } from './chatCommon.ts';
 
 const GAME_LOGIC_ACTIONS_ENTRY_COOLDOWN = {
-	moveCharacter: 30_000,
+	moveCharacter2: 30_000,
 	moveItem: 30_000,
 	roomDeviceDeploy: 30_000,
 	color: 30_000,
-	pose: 30_000,
 	body: 30_000,
 } as const satisfies Partial<Record<AppearanceActionType, number>>;
 
@@ -62,12 +61,24 @@ export function ActionLogShouldDeduplicate(action: Immutable<ChatMessageActionLo
 		}
 
 		switch (logicAction.type) {
-			case 'moveCharacter':
-				return lastLogicAction.type === 'moveCharacter' &&
+			case 'moveCharacter2':
+				return lastLogicAction.type === 'moveCharacter2' &&
+					// Target must match
 					isEqual(logicAction.target, lastLogicAction.target) &&
-					logicAction.moveTo.type === lastLogicAction.moveTo.type &&
-					logicAction.moveTo.following?.followType === lastLogicAction.moveTo.following?.followType &&
-					isEqual(logicAction.moveTo.following?.target, lastLogicAction.moveTo.following?.target);
+					// Room change always triggers
+					logicAction.room === undefined && lastLogicAction.room === undefined &&
+					// Both deduplicated actions must be about moving in the same way
+					((logicAction.x !== undefined) === (lastLogicAction.x !== undefined)) &&
+					((logicAction.y !== undefined) === (lastLogicAction.y !== undefined)) &&
+					((logicAction.yOffset !== undefined) === (lastLogicAction.yOffset !== undefined)) &&
+					((logicAction.rotation !== undefined) === (lastLogicAction.rotation !== undefined)) &&
+					((logicAction.following !== undefined) === (lastLogicAction.following !== undefined)) &&
+					// Follow type must not change
+					logicAction.following?.followType === lastLogicAction.following?.followType &&
+					// Follow target must not change
+					isEqual(logicAction.following?.target, lastLogicAction.following?.target) &&
+					// Both deduplicated actions must be about posing or not
+					((logicAction.pose !== undefined) === (lastLogicAction.pose !== undefined));
 
 			case 'moveItem':
 				return lastLogicAction.type === 'moveItem' &&
@@ -93,9 +104,8 @@ export function ActionLogShouldDeduplicate(action: Immutable<ChatMessageActionLo
 					isEqual(logicAction.target, lastLogicAction.target) &&
 					isEqual(logicAction.item, lastLogicAction.item);
 
-			case 'pose':
 			case 'body':
-				return (lastLogicAction.type === 'pose' || lastLogicAction.type === 'body') &&
+				return lastLogicAction.type === 'body' &&
 					isEqual(logicAction.target, lastLogicAction.target);
 		}
 	}

@@ -2,7 +2,6 @@ import { clamp } from 'lodash-es';
 import {
 	Assert,
 	AssertNever,
-	AssertNotNullable,
 	CloneDeepMutable,
 	CommandSelectorNumber,
 	GenerateInitialRoomPosition,
@@ -15,10 +14,8 @@ import {
 	type RoomPosition,
 	type Writable,
 } from 'pandora-common';
-import { toast } from 'react-toastify';
 import type { PlayerCharacter } from '../../../../character/player.ts';
 import type { GameState } from '../../../../components/gameContext/gameStateContextProvider.tsx';
-import { TOAST_OPTIONS_ERROR } from '../../../../persistentToast.ts';
 import { CommandDoGameAction } from '../commandHelpers/gameAction.tsx';
 import { CommandSelectorRoom } from '../commandHelpers/selectorRoom.ts';
 import { CommandSelectorCharacter, CreateClientCommand } from '../commandsHelpers.ts';
@@ -32,26 +29,11 @@ export const COMMAND_MOVETO: IClientCommand<ICommandExecutionContextClient> = {
 	handler: CreateClientCommand()
 		.fork('targetType', (forkCtx) => {
 			function moveToRoom(gameState: GameState, player: PlayerCharacter, roomId: RoomId): Promisable<boolean> {
-				const playerRoom = player.getAppearance(gameState.globalState.currentState).getCurrentRoom();
-				AssertNotNullable(playerRoom);
-				const room = gameState.globalState.currentState.space.getRoom(roomId);
-				if (room == null) {
-					toast('Target room not found', TOAST_OPTIONS_ERROR);
-					return false;
-				}
-
-				const avoid = Array.from(gameState.globalState.currentState.characters.values())
-					.filter((c) => c.id !== player.id && c.currentRoom === roomId)
-					.map((c) => c.position.position);
 
 				return CommandDoGameAction(gameState, {
-					type: 'moveCharacter',
-					target: { type: 'character', characterId: player.id },
-					moveTo: {
-						type: 'normal',
-						room: room.id,
-						position: GenerateInitialRoomPosition(room, room.getLinkToRoom(playerRoom, true)?.direction, avoid),
-					},
+					type: 'moveCharacter2',
+					target: player.actionSelector,
+					room: roomId,
 				});
 			}
 
@@ -149,13 +131,12 @@ export const COMMAND_MOVETO: IClientCommand<ICommandExecutionContextClient> = {
 							}
 
 							return CommandDoGameAction(gameState, {
-								type: 'moveCharacter',
-								target: { type: 'character', characterId: player.id },
-								moveTo: {
-									type: 'normal',
-									room: targetRoom.id,
-									position: targetPosition,
-								},
+								type: 'moveCharacter2',
+								target: player.actionSelector,
+								room: targetRoom.id,
+								x: targetPosition[0],
+								y: targetPosition[1],
+								yOffset: targetPosition[2],
 							});
 						}),
 				},

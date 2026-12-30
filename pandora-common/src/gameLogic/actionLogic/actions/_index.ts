@@ -11,10 +11,9 @@ import { ActionAppearanceCustomize, AppearanceActionCustomize } from './customiz
 import { ActionDelete, AppearanceActionDeleteSchema } from './delete.ts';
 import { ActionLockAction, AppearanceActionLockAction } from './lockAction.ts';
 import { ActionModuleAction, AppearanceActionModuleAction } from './moduleAction.ts';
-import { ActionMoveCharacter, AppearanceActionMoveCharacter } from './moveCharacter.ts';
+import { ActionMoveCharacter2, AppearanceActionMoveCharacter2 } from './moveCharacter2.ts';
 import { ActionMoveItem, AppearanceActionMoveItem } from './moveItem.ts';
 import { ActionPoint, AppearanceActionPoint } from './point.ts';
-import { ActionPose, AppearanceActionPose } from './pose.ts';
 import { ActionAppearanceRandomize, AppearanceActionRandomize } from './randomize.ts';
 import { ActionRestrictionOverrideChange, AppearanceActionRestrictionOverrideChange } from './restrictionOverrideChange.ts';
 import { ActionRoomConfigure, AppearanceActionRoomConfigure } from './roomConfigure.ts';
@@ -29,8 +28,7 @@ const AppearanceActionSchemaBase = z.discriminatedUnion('type', [
 	AppearanceActionCreateSchema,
 	AppearanceActionDeleteSchema,
 	AppearanceActionTransferSchema,
-	AppearanceActionMoveCharacter,
-	AppearanceActionPose,
+	AppearanceActionMoveCharacter2,
 	AppearanceActionBody,
 	AppearanceActionMoveItem,
 	AppearanceActionColor,
@@ -85,8 +83,8 @@ function ApplyActionBase(
 			return ActionDelete({ ...arg, action });
 		case 'transfer':
 			return ActionTransferItem({ ...arg, action });
-		case 'moveCharacter':
-			return ActionMoveCharacter({ ...arg, action });
+		case 'moveCharacter2':
+			return ActionMoveCharacter2({ ...arg, action });
 		case 'moveItem':
 			return ActionMoveItem({ ...arg, action });
 		case 'color':
@@ -101,8 +99,6 @@ function ApplyActionBase(
 			return ActionPoint({ ...arg, action });
 		case 'body':
 			return ActionBody({ ...arg, action });
-		case 'pose':
-			return ActionPose({ ...arg, action });
 		case 'restrictionOverrideChange':
 			return ActionRestrictionOverrideChange({ ...arg, action });
 		case 'randomize':

@@ -439,8 +439,8 @@ importers:
         specifier: 1.109.0
         version: 1.109.0
       sass-loader:
-        specifier: 17.1.1
-        version: 17.1.1(sass-embedded@1.109.0)(webpack@5.114.3)
+        specifier: 17.2.0
+        version: 17.2.0(sass-embedded@1.109.0)(webpack@5.114.3)
       source-map-loader:
         specifier: 5.0.0
         version: 5.0.0(webpack@5.114.3)
@@ -5144,8 +5144,8 @@ packages:
     engines: {node: '>=20.19.0'}
     hasBin: true
 
-  sass-loader@17.1.1:
-    resolution: {integrity: sha512-/0DqgO+5tTsXYdbnErt5XzPbRQqD+49brZ8+vKnzOTIRbrgPlPJGghGVFq6xgAjv9pf2TLHvLdrgEYYPEKGtGQ==}
+  sass-loader@17.2.0:
+    resolution: {integrity: sha512-GEelx0yU36eZQtl4dUPnS7aDswkC3OMyCok6RG5XFJNpDr5Pvs2RPGauxHCXwosClo82yQ0Yb74Cjx5LQnU4iA==}
     engines: {node: '>= 22.11.0'}
     peerDependencies:
       '@rspack/core': 0.x || ^1.0.0 || ^2.0.0-0
@@ -11139,7 +11139,7 @@ snapshots:
       sass-embedded-win32-arm64: 1.109.0
       sass-embedded-win32-x64: 1.109.0
 
-  sass-loader@17.1.1(sass-embedded@1.109.0)(webpack@5.114.3):
+  sass-loader@17.2.0(sass-embedded@1.109.0)(webpack@5.114.3):
     optionalDependencies:
       sass-embedded: 1.109.0
       webpack: 5.114.3(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(uglify-js@3.19.3)(webpack-cli@7.3.3)

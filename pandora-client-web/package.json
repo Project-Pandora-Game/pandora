@@ -40,7 +40,7 @@
 		"nanoid": "6.0.2",
 		"pandora-common": "workspace:*",
 		"pixi-filters": "6.1.5",
-		"pixi-viewport": "7.1.0",
+		"pixi-viewport": "7.1.1",
 		"pixi.js": "8.23.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
@@ -85,8 +85,8 @@
 		"tslib": "2.9.1",
 		"type-fest": "5.10.0",
 		"typescript": "6.0.3",
-		"webpack": "5.114.3",
-		"webpack-cli": "7.3.3",
+		"webpack": "5.114.4",
+		"webpack-cli": "7.3.4",
 		"webpack-dev-server": "6.4.1"
 	}
 }
